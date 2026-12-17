@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Vidhyaverse – 11 & 12 CS / CA",
+  "short_name": "Vidhyaverse",
+  "description": "Tamil Nadu State Board Class 11 & 12 Computer Science and Computer Applications – interactive lessons, programs, practicals, book back Q&A and notes in Tamil & English medium.",
+  "lang": "ta",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ea580c",
+  "theme_color": "#ea580c",
+  "categories": ["education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "screenshot-1.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Vidhyaverse home page"},
+    {"src": "screenshot-2.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Class 12 Computer Science lessons"}
+  ]
+}
