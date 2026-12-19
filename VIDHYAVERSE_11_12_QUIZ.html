@@ -541,7 +541,7 @@ html body.pS .top .hbar,html body:not(.p1) .top .hbar{top:6px!important;margin-t
 <div id="result">
  <div class="card hero" id="hero"></div>
  <div class="card" id="certCard">
-  <h2><i></i>தகுதிச் சான்றிதழ் (MERIT CERTIFICATE)</h2>
+  <h2 data-nt="1"><i></i>APPRECIATION CERTIFICATE</h2>
   <p style="margin:0 0 10px">முழு புத்தகத்தின் அனைத்து ஒரு மதிப்பெண் வினாக்களுக்கும் சரியான விடை அளித்துள்ளீர்கள். சான்றிதழ் பெற விவரங்களைக் கொடுக்க வேண்டும்.</p>
   <label class="cf">NAME<input id="cName" maxlength="40"></label>
   <label class="cf">CLASS<input id="cClass" maxlength="20" value="XII"></label>
@@ -884,22 +884,22 @@ function makeCert(){
   x.save();x.beginPath();x.arc(W/2,170,85,0,Math.PI*2);x.closePath();x.clip();x.drawImage(img,W/2-85,85,170,170);x.restore();
   x.beginPath();x.arc(W/2,170,88,0,Math.PI*2);x.strokeStyle="#d4a017";x.lineWidth=6;x.stroke();
   x.textAlign="center";x.fillStyle="#9a3412";
-  x.font="bold 76px Georgia,'Times New Roman',serif";x.fillText("MERIT CERTIFICATE",W/2,345);
+  x.font="bold 60px Georgia,'Times New Roman',serif";x.fillText("APPRECIATION CERTIFICATE",W/2,345);
   x.fillStyle="#d4a017";x.fillRect(W/2-260,368,520,5);
   x.fillStyle="#000";x.font="italic 34px Georgia,serif";x.fillText("This is to certify that",W/2,440);
   x.font="bold 64px Georgia,serif";x.fillStyle="#1e3a8a";x.fillText(nm.toUpperCase(),W/2,520);
   x.fillStyle="#000";x.font="34px Georgia,serif";
   var y=wrapText(x,"of Class "+cl+", "+sc+",",W/2,590,1250,48);
   y=wrapText(x,"has successfully completed all "+TOTQ()+" book-back one mark questions of Class "+(SUBJ=="x_ma"?"10 Mathematics (Tamil":SUBJ=="x_sc"?"10 Science (Tamil":SUBJ=="x_en"?"10 English (English":SUBJ=="x_ta"?"10 Tamil (Tamil":SUBJ=="x_ss"?"10 Social Science (Tamil":SUBJ=="bot_ta"?"12 Botany (Tamil":SUBJ=="bbt_ta"?"12 Bio-Botany (Tamil":SUBJ=="zoo_ta"?"12 Zoology (Tamil":SUBJ=="m12_ta"?"12 Mathematics (Tamil":SUBJ=="t12_ta"?"12 Tamil (Tamil":(SUBJ.indexOf("11")>0?"11 ":"12 ")+(SUBJ.indexOf("ca")==0?"Computer Applications":"Computer Science")+" ("+(LANG=="en"?"English":"Tamil"))+" Medium) in the Vidhyaverse Quiz with all answers correct.",W/2,y+4,1250,48);
-  x.font="bold 30px Georgia,serif";x.fillStyle="#9a3412";x.fillText("Score: "+TOTQ()+" / "+TOTQ(),W/2,y+30);
+  x.font="bold 30px Georgia,serif";x.fillStyle="#9a3412";x.fillText("Score: "+TOTQ()+" / "+TOTQ()+" (100%)",W/2,y+30);
   var d=new Date(),ds=(d.getDate()<10?"0":"")+d.getDate()+"-"+(d.getMonth()<9?"0":"")+(d.getMonth()+1)+"-"+d.getFullYear();
   x.fillStyle="#000";x.textAlign="left";x.font="28px Georgia,serif";x.fillText("Date: "+ds,150,H-170);
   x.textAlign="center";
   x.font="bold 26px Georgia,serif";x.fillText("Authorised by",W-355,H-170);
-  x.font="bold 28px Georgia,serif";x.fillStyle="#1e3a8a";x.fillText("HEADMASTER",W-355,H-132);
-  x.fillStyle="#000";var sf=22;x.font=sf+"px Georgia,serif";while(x.measureText(sc).width>520&&sf>14){sf--;x.font=sf+"px Georgia,serif";}x.fillText(sc,W-355,H-100);
+  x.font="bold 28px Georgia,serif";x.fillStyle="#1e3a8a";x.fillText("VIDHYAVERSE",W-355,H-132);
+  x.fillStyle="#000";var sf=22;x.font=sf+"px Georgia,serif";while(x.measureText(sc).width>520&&sf>14){sf--;x.font=sf+"px Georgia,serif";}
   var url=cv.toDataURL("image/png");$("certImg").src=url;$("certImg").style.display="block";
-  var a=document.createElement("a");a.href=url;a.download="Merit_Certificate_"+nm.replace(/[^A-Za-z0-9]+/g,"_")+".png";document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},500);
+  var a=document.createElement("a");a.href=url;a.download="Appreciation_Certificate_"+nm.replace(/[^A-Za-z0-9]+/g,"_")+".png";document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},500);
  }
  img.onload=ready;gI.onload=ready;bI.onload=ready;gI.src=PIC.ggirl;bI.src=PIC.gboy;img.src=LOGO_SRC;
 }
@@ -1503,6 +1503,39 @@ var gp=goPg;goPg=function(n){gp.apply(this,arguments);if(n==1||n=="1")arm(3000);
 var sh=show;show=function(id){sh.apply(this,arguments);if(id=="setup"&&onP1())arm(3000);else if(id!="setup"){clearTimeout(T);T=null;}};
 document.getElementById("pg1").addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".sp"))return;go();});
 var w=setInterval(function(){if(!document.getElementById("splash")){clearInterval(w);arm(3000);}},200);
+})();</script>
+<style>
+#cprog{margin:6px 0 10px;padding:10px 12px;border:2px solid #facc15;background:#fffbeb;border-radius:14px;text-align:center}
+#cprog .cpt{font-weight:bold;font-size:14px;color:#7c2d12}
+#cprog .cpt b{color:#ea580c}
+#cprog .cpb{height:10px;background:#fde68a;border-radius:999px;overflow:hidden;margin:6px 0 4px}
+#cprog .cpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f97316,#16a34a);border-radius:999px}
+#cprog small{display:block;font-size:11.5px;color:#9a3412}
+#cprog button{margin-top:8px;border:2px solid #ca8a04;background:linear-gradient(180deg,#fde047,#facc15);border-radius:12px;padding:8px 16px;font-weight:bold;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #ca8a04;font-family:inherit}
+#hero .cpline{margin:10px auto 0;font-weight:bold;font-size:13.5px;color:#7c2d12}
+</style>
+<script>(function(){
+function g(x){return document.getElementById(x);}
+function EN(){return LANG=="en";}
+function okMap(){try{return JSON.parse(localStorage.getItem("vv_ok")||"{}")||{};}catch(e){return {};}}
+function prog(){var o=okMap(),c=0,t=0,pre=SUBJ+"|";for(var i=0;i<DATA.length;i++){var L=DATA[i];for(var j=0;j<L.qs.length;j++){t++;if(o[pre+L.name+"|"+j])c++;}}return [c,t];}
+window.certProg=prog;
+/* progress box on lessons page */
+var box=document.createElement("div");box.id="cprog";box.setAttribute("data-nt","1");var xr=g("xrow");xr.parentNode.insertBefore(box,xr.nextSibling);
+function paintP(){if(!window.SUBJ)return;var p=prog(),done=p[1]&&p[0]>=p[1];
+ box.innerHTML='<div class="cpt">🏆 '+(EN()?"Certificate":"சான்றிதழ்")+': <b>'+p[0]+'</b> / '+p[1]+(EN()?" correct":" சரி")+'</div><div class="cpb"><i style="width:'+(p[1]?p[0]*100/p[1]:0)+'%"></i></div>'+
+ (done?'<button type="button" id="cpGet">'+(EN()?"GET CERTIFICATE":"சான்றிதழ் பெறுக")+'</button>':'<small>'+(EN()?"Answer every question of all lessons correctly to get the Appreciation Certificate.":"அனைத்துப் பாடங்களின் எல்லா வினாக்களுக்கும் சரியான விடை அளித்தால் பாராட்டுச் சான்றிதழ் கிடைக்கும்.")+'</small>');
+ var b=g("cpGet");if(b)b.onclick=openCert;}
+window.paintCertProg=paintP;
+var gp=goPg;goPg=function(n){gp.apply(this,arguments);if(n==2||n=="2")paintP();};
+function bkCard(){var b=g("bk");return b?b.parentNode:null;}
+function prepCard(){g("cClass").value=(window.STU&&STU.c)||window.HCLS||"";g("certImg").style.display="none";g("cMsg").innerHTML="";var su=window.STU;if(su&&su.n){g("cName").value=su.n;}if(su&&su.s){g("cSchool").value=su.s;}}
+function openCert(){show("result");var bc=bkCard();if(bc)bc.style.display="none";g("rvCard").style.display="none";
+ var p=prog();g("hero").innerHTML='<div class="qdone"><span>'+(EN()?"CONGRATULATIONS!":"வாழ்த்துகள்!")+'</span></div><div class="cmp" style="color:#15803d">'+g("subjT").innerHTML+'</div><div class="cpline">'+p[0]+' / '+p[1]+' (100%)</div>';
+ g("certCard").style.display="block";prepCard();g("certCard").scrollIntoView({block:"start"});}
+var fn=finish;finish=function(){var bc=bkCard();if(bc)bc.style.display="";fn.apply(this,arguments);
+ try{var p=prog(),done=p[1]&&p[0]>=p[1];if(g("result").style.display=="block"){if(done){g("certCard").style.display="block";prepCard();}
+  var h=g("hero"),d=document.createElement("div");d.className="cpline";d.innerHTML="🏆 "+(EN()?"Certificate progress":"சான்றிதழ் முன்னேற்றம்")+": "+p[0]+" / "+p[1]+(done?" ✓":"");h.appendChild(d);}}catch(e){}};
 })();</script>
 </body>
 </html>
