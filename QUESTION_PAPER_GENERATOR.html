@@ -270,8 +270,8 @@ details.ls[open] summary:after{content:" －"}
 
 <div class="akbox noprint" id="akBox">
   <h3>Answer Key from a Question Paper</h3>
-  <p>Upload a typed question paper PDF, or paste the questions below. Book-back questions get the textbook answer. Other questions get a hint: the lesson to study and the closest book question.</p>
-  <div class="akrow"><input type="file" id="akFile" class="akfile" accept="application/pdf,.pdf,.txt"></div>
+  <p>Upload a question paper PDF (typed or scanned) or a clear photo, or paste the questions below. Scanned copies and photos take longer to read. Book-back questions get the textbook answer. Other questions get a hint: the lesson to study and the closest book question.</p>
+  <div class="akrow"><input type="file" id="akFile" class="akfile" accept="application/pdf,.pdf,.txt,image/*"></div>
   <textarea id="akTxt" placeholder="Or paste the question paper text here"></textarea>
   <div class="akrow"><button type="button" class="akbtn go" id="akGo">Get Answer Key</button><span id="akMsg" style="font-size:13px;color:#0c4a6e"></span></div>
 </div>
@@ -532,7 +532,8 @@ function splitMarks(n,m){var b=Math.max(Math.floor(m/n*2)/2,0.5),a=[],r;for(var 
 function briefSplit(html,m,qh){var u=brief(html,m,true,qh);if(!u||!u.length)return null;
   while(u.length>1&&u.length*0.5>m){var last=u.pop();u[u.length-1]+=last;}
   if(u.length>1&&u.length>m*2)return null;return {u:u,mk:splitMarks(u.length,m)};}
-function keyHtml(P){
+function keyHtml(P){if(st.med==='BI'){var m0=st.med,a,b;try{st.med='TM';a=keyHtml0(P);st.med='EM';b=keyHtml0(P);}finally{st.med=m0;}return a+'<div style="height:18px"></div>'+b;}return keyHtml0(P);}
+function keyHtml0(P){
   var ta=st.med==='TM',bi=false,L=ta?LT_TA:LT_EN,T=st.med==='BI'?TX('EM'):TX();
   var W=function(t,e){return bi?t+' / '+e:(ta?t:e);};
   var B='border:1px solid #000;padding:4px 6px;vertical-align:top;';
@@ -862,7 +863,7 @@ function split(text){
   var lines=text.replace(/\r/g,'').split('\n'),qs=[],cur=null,part=0;
   lines.forEach(function(L){var t=L.trim();if(!t)return;
     var pm=t.match(/^(?:part|பகுதி)\s*[-–:]?\s*(iv|iii|ii|i|[1-4])\b/i);if(pm){var v=pm[1].toLowerCase();part={i:1,'1':1,ii:2,'2':2,iii:3,'3':3,iv:5,'4':5}[v]||0;return;}
-    var m=t.match(/^(\d{1,2})\s*[.)]\s*(.*)$/);
+    var m=t.match(/^(\d{1,2})\s*[.),:]\s*(.*)$/);
     if(m&&(!cur||+m[1]>cur.no&&+m[1]-cur.no<=3||+m[1]===1)){cur={no:+m[1],sub:'',txt:m[2],part:part};qs.push(cur);return;}
     var o=t.match(/^\(?\s*(?:OR|அல்லது)\s*\)?$/i);
     if(o&&cur){cur.sub=cur.sub||'a';cur={no:cur.no,sub:'b',txt:'',part:cur.part};qs.push(cur);return;}
@@ -875,20 +876,20 @@ function ansHtml(it,med){
   return (ta?(it.kt||it.ka):(it.ka||it.kt))||'';}
 function lessonName(k,l,med){var x=(D[k].lessons||{})[String(l)];if(!x)return 'Lesson '+l;return med==='TM'?x[1]:x[0];}
 function qText(it,med){return med==='TM'?(it.t||it.e):(it.e||it.t);}
-function run(text){
+function run(text,ocr){var TH=ocr?0.68:0.8;
   var med=(window.vvSt&&window.vvSt().med)||'EM',idx=build(),qs=split(text);
   if(!qs.length){qs=[{no:1,sub:'',txt:text,part:0}];}
   var res=qs.map(function(q){var A=grams(q.txt),mk=q.part||markOf(q.no,q.txt),best=null;
     idx.forEach(function(r){var s=Math.max(cont(r.ge,A),cont(r.gt,A));var sz=Math.max(r.ge.size,r.gt.size);if(sz<14)s*=0.85;if(mk&&r.it.m===mk)s+=0.04;
       if(!best||s>best.s||(s===best.s&&sz>best.sz))best={s:s,r:r,sz:sz};});
     return {q:q,best:best,mk:mk};});
-  var cnt={};res.forEach(function(x){if(x.best&&x.best.s>=0.8)cnt[x.best.r.k]=(cnt[x.best.r.k]||0)+1;});
+  var cnt={};res.forEach(function(x){if(x.best&&x.best.s>=TH)cnt[x.best.r.k]=(cnt[x.best.r.k]||0)+1;});
   var subj=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];var stv=window.vvSt&&window.vvSt();if(!subj&&stv)subj=(stv.cls==='11'?'11':'')+stv.subj;
   if(subj)res.forEach(function(x){if(x.best&&x.best.r.k!==subj){var A=grams(x.q.txt),b2=null;idx.forEach(function(r){if(r.k!==subj)return;var s=Math.max(cont(r.ge,A),cont(r.gt,A));if(x.mk&&r.it.m===x.mk)s+=0.04;if(!b2||s>b2.s)b2={s:s,r:r};});if(b2&&b2.s>=x.best.s-0.05)x.best=b2;}});
   var ok=0,hi=0,no=0,html='';
   res.forEach(function(x){var q=x.q,b=x.best,lab=q.no+(q.sub?' ('+q.sub+')':''),first=q.txt.split('\n')[0].slice(0,140);
     html+='<div class="akq"><span class="qn">Q '+lab+'.</span>';
-    if(b&&b.s>=0.8){ok++;var it=b.r.it;html+='<span class="tag ok">'+(med==='TM'?'பாடநூல் விடை':'Book answer')+'</span><div class="qt">'+qText(it,med)+'</div><div class="an">'+ansHtml(it,med)+'</div>';}
+    if(b&&b.s>=TH){ok++;var it=b.r.it;html+='<span class="tag ok">'+(med==='TM'?'பாடநூல் விடை':'Book answer')+'</span><div class="qt">'+qText(it,med)+'</div><div class="an">'+ansHtml(it,med)+'</div>';}
     else if((x.h=hintFor(q.txt,subj,x.mk))&&x.h.s>=0.34&&x.h.top>=2){hi++;b=x.h;var it2=b.r.it;html+='<span class="tag hint">'+(med==='TM'?'குறிப்பு':'Hint')+'</span><div class="qt">'+esc(first)+'</div><div class="hintbox"><b>'+(med==='TM'?'படிக்க வேண்டிய பாடம்: ':'Study: ')+'</b>'+esc(lessonName(b.r.k,it2.l,med))+'<br><b>'+(med==='TM'?'நெருக்கமான பாடநூல் வினா: ':'Closest book question: ')+'</b>'+qText(it2,med)+'<div class="an">'+ansHtml(it2,med)+'</div></div>';}
     else{no++;html+='<span class="tag no">'+(med==='TM'?'கிடைக்கவில்லை':'Not found')+'</span><div class="qt">'+esc(first)+'</div><div class="hintbox">'+(false?'':(med==='TM'?'பாடநூலில் இதைப் போன்ற வினா இல்லை.':'No similar question in the textbook.'))+'</div>';}
     html+='</div>';});
@@ -902,12 +903,25 @@ function pdfText(buf){return loadPdf().then(function(lib){return lib.getDocument
   return Promise.all(ps).then(function(cs){return cs.map(function(c){var rows=[];c.items.forEach(function(t){if(!t.str&&!t.hasEOL)return;var y=Math.round(t.transform[5]/3);var r=rows.find(function(r){return Math.abs(r.y-y)<=1});if(!r){r={y:y,it:[]};rows.push(r);}r.it.push({x:t.transform[4],s:t.str});});
     rows.sort(function(a,b){return b.y-a.y});return rows.map(function(r){r.it.sort(function(a,b){return a.x-b.x});return r.it.map(function(t){return t.s}).join(' ').replace(/\s+/g,' ').trim();}).join('\n');}).join('\n');});});}
 function msg(t){$('akMsg').textContent=t;}
-$('akGo').onclick=function(){var f=$('akFile').files[0],t=$('akTxt').value.trim();
-  if(!f&&!t){msg('Choose a PDF or paste the questions.');return;}
-  msg('Reading…');
-  var p=f?(/\.txt$/i.test(f.name)?f.text():f.arrayBuffer().then(function(b){return pdfText(new Uint8Array(b));})):Promise.resolve(t);
-  p.then(function(txt){txt=(txt||'')+(f&&t?'\n'+t:'');if(norm(txt).length<20){msg('No text found in this file. It may be a photo or scanned copy. Please paste the questions instead.');return;}msg('');run(txt);})
-   .catch(function(e){msg('Could not read the PDF. Check the internet connection, or paste the questions instead.');});};
+var TJS=null;
+function loadOcr(){if(TJS)return TJS;TJS=new Promise(function(ok,no){if(window.Tesseract)return ok(window.Tesseract);var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=function(){ok(window.Tesseract)};sc.onerror=function(){TJS=null;no(new Error('ocr'))};document.head.appendChild(sc);});return TJS;}
+function ocrImages(imgs){var N=imgs.length;return loadOcr().then(function(T){var cur=0;msg('Loading the reader (first time can take a minute)…');
+  return T.createWorker('eng+tam',1,{logger:function(m){if(m.status==='recognizing text')msg('Reading scanned page '+(cur+1)+' of '+N+'… '+Math.round((m.progress||0)*100)+'%');}}).then(function(w){var out=[];
+    var chain=Promise.resolve();imgs.forEach(function(im,i){chain=chain.then(function(){cur=i;return w.recognize(im).then(function(r){out.push(r.data.text||'');});});});
+    return chain.then(function(){return w.terminate();}).then(function(){return out.join('\n');});});});}
+function pdfImages(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf}).promise}).then(function(doc){var n=Math.min(doc.numPages,8),ps=[];
+  for(var i=1;i<=n;i++)ps.push(doc.getPage(i).then(function(p){var v=p.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;return p.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){return c;});}));
+  return Promise.all(ps);});}
+
+$('akGo').onclick=function(){var f=$('akFile').files[0],t=$('akTxt').value.trim(),isOcr=false;
+  if(!f&&!t){msg('Choose a PDF or photo, or paste the questions.');return;}
+  msg('Reading…');var buf=null;
+  var p;if(!f)p=Promise.resolve(t);
+  else if(/\.txt$/i.test(f.name))p=f.text();
+  else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp)$/i.test(f.name)){isOcr=true;p=ocrImages([f]);}
+  else p=f.arrayBuffer().then(function(b){buf=b;return pdfText(new Uint8Array(b.slice(0)));}).then(function(tx){if(norm(tx).length>=60)return tx;isOcr=true;msg('This looks like a scanned copy. Reading it…');return pdfImages(new Uint8Array(buf)).then(ocrImages);});
+  p.then(function(txt){txt=(txt||'')+(f&&t?'\n'+t:'');if(norm(txt).length<20){msg('Could not read any text. Use a clearer scan or photo, or paste the questions.');return;}msg('');run(txt,isOcr);})
+   .catch(function(e){msg(e&&e.message==='ocr'?'Could not load the scanned-copy reader. Check the internet connection, or paste the questions.':'Could not read the file. Check the internet connection, or paste the questions instead.');});};
 $('akX').onclick=function(){$('akOv').classList.remove('on');};
 $('akPr').onclick=function(){document.body.classList.add('akp');setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('akp')},500);},50);};
 window.vvAK=run;
