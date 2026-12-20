@@ -232,7 +232,34 @@ details.ls[open] summary:after{content:" －"}
 #akRes .ov{text-decoration:overline}
 @media print{body.akp>*:not(#akOv){display:none!important}body.akp #akOv{position:static;display:block}body.akp #akOv .akbar{display:none}}
 </style>
-</head>
+<style id="clrcss">body .acts .b4{grid-column:1/-1;background:#fff;color:#b91c1c;border:1px solid #fca5a5;border-radius:999px;font-weight:600;padding:7px 4px;font-size:12px;cursor:pointer;font-family:inherit}body .acts .b4:active{background:#fee2e2}</style><style id="pvcss">body .acts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .acts .b5{width:100%;text-align:center;padding:7px 4px;font-size:12px;background:#fff;color:#c2410c;border:1px solid #fb923c;border-radius:999px;font-weight:600;font-family:inherit;cursor:pointer}
+body .acts .b5:active{background:#ea580c;color:#fff}
+#pvbar{display:none}
+body.pvw{background:#6b7280!important}
+body.pvw .top,body.pvw .card,body.pvw .hint,body.pvw .noprint,body.pvw #akBox{display:none!important}
+body.pvw .ui{max-width:none;padding:56px 0 24px;display:block}
+body.pvw .prev{margin:0}
+body.pvw .sheet{width:210mm;margin:0 auto;background:#fff;box-shadow:0 4px 18px #0006;padding:12mm;border:0;border-radius:0;overflow:visible;box-sizing:border-box}
+body.pvw .paper{font-size:12pt}
+body.pvw .paper .sw,body.pvw .paper .swr,body.pvw .paper .ed,body.pvw .paper .pk{display:none!important}
+body.pvw .paper.cmp .pb{column-count:2;column-gap:7mm;column-rule:0.6pt solid #888}
+body.pvw #pvbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:9999;gap:8px;justify-content:center;align-items:center;padding:8px;background:#1f2937;font-family:Poppins,sans-serif}
+#pvbar span{color:#fff;font-weight:700;font-size:14px;margin-right:auto;padding-left:6px}
+#pvbar button{border:0;border-radius:999px;padding:7px 16px;font:700 13px Poppins,sans-serif;cursor:pointer}
+#pvbar .p{background:#ea580c;color:#fff}#pvbar .c{background:#fff;color:#1f2937}
+@media print{#pvbar{display:none!important}body.pvw .sheet{width:auto;padding:0;box-shadow:none;zoom:1!important}}
+</style><style id="lightbtn">body .seg button{background:#fff7ed!important;color:#9a3412!important;border-color:#fed7aa!important}
+body .seg button.on{background:#c2410c!important;color:#fff!important;border-color:#c2410c!important}
+body .acts button,body .acts .b1,body .acts .b2,body .acts .b3,body .acts .b5{background:#fff7ed!important;color:#9a3412!important;border:1px solid #fed7aa!important}
+body .acts button:active,body .acts .b1:active,body .acts .b2:active,body .acts .b3:active,body .acts .b5:active{background:#c2410c!important;color:#fff!important;border-color:#c2410c!important}
+body .acts .b4{background:#fef2f2!important;color:#b91c1c!important;border:1px solid #fecaca!important}
+body .acts .b4:active{background:#b91c1c!important;color:#fff!important}
+body .akbtn{background:#f0f9ff!important;color:#0c4a6e!important;border:1px solid #bae6fd!important}
+body .akbtn:active{background:#0369a1!important;color:#fff!important}</style><style id="fitcss">body .smrow{margin-top:8px}body .acts.fitb,body .seg.fitb{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:flex-start;grid-template-columns:none!important}
+body .acts.fitb button,body .seg.fitb button{width:auto!important;flex:0 0 auto!important;padding:6px 12px!important;font-size:12.5px!important;white-space:nowrap}
+body .acts.fitb.clr{margin-top:8px}
+body .acts.fitb .b4{grid-column:auto}</style></head>
 <body>
 <header class="top"><a href="index.html">‹ Home</a><h1>Question Paper Generator</h1></header>
 <div class="ui">
@@ -245,7 +272,6 @@ details.ls[open] summary:after{content:" －"}
     </section>
     <section class="stp"><h2><span class="sn">2</span>Questions</h2>
       <div class="row"><div class="seg" id="sMode"><button data-v="std">Public Exam (70 Marks)</button><button data-v="cust">Customise</button></div></div>
-      <div class="row"><div class="seg" id="sMode2"><button data-v="sc">Sample Compulsory Questions</button></div></div>
       <div class="cust" id="custBox">
         <div id="secList"></div>
         <button type="button" class="addsec" id="bAdd">＋ Add Section</button>
@@ -260,11 +286,14 @@ details.ls[open] summary:after{content:" －"}
         <div class="lgrid" id="lGrid"></div>
       </details>
     </section>
-    <section class="stp"><h2><span class="sn">3</span>Print</h2>
-      <div class="row"><span class="lab">Answer Key</span><div class="seg" id="sKey"><button data-v="none">No Key</button><button data-v="p1">One Marks Only</button><button data-v="full">Precise Key</button><button data-v="det">Detailed Key</button></div></div>
-      
+    <section class="stp"><h2><span class="sn">3</span>Answer Key</h2>
+      <div class="row"><div class="seg fitb" id="sKey"><button data-v="full">Precise Key</button><button data-v="det">Detailed Key</button></div></div>
     </section>
-    <div class="acts"><button class="b1" id="bNew" type="button">↻ New Paper</button><button class="b2" id="bPrint" type="button">🖨 Print / PDF</button><button class="b3" id="bWord" type="button">⬇ Word</button></div>
+    <section class="stp"><h2><span class="sn">4</span>Print</h2>
+    <div class="acts fitb"><button class="b1" id="bNew" type="button">↻ New Paper</button><button class="b3" id="bWord" type="button">⬇ Word</button><button class="b2" id="bPrint" type="button">🖨 Print / PDF</button></div>
+    <div class="row smrow"><div class="seg fitb" id="sMode2"><button data-v="sc">Sample Compulsory Questions</button></div></div>
+    <div class="acts fitb clr"><button class="b4" id="bClr" type="button">✕ Clear All</button></div>
+    </section>
     <div class="msg" id="msg"></div>
     <p class="ver">Generator version: 20 Dec 2026 · v14</p>
 
@@ -273,7 +302,7 @@ details.ls[open] summary:after{content:" －"}
   <p>Upload a question paper PDF (typed or scanned) or a clear photo, or paste the questions below. Scanned copies and photos take longer to read. Book-back questions get the textbook answer. Other questions get a hint: the lesson to study and the closest book question.</p>
   <div class="akrow"><input type="file" id="akFile" class="akfile" accept="application/pdf,.pdf,.txt,image/*"></div>
   <textarea id="akTxt" placeholder="Or paste the question paper text here"></textarea>
-  <div class="akrow"><button type="button" class="akbtn go" id="akGo">Get Answer Key</button><span id="akMsg" style="font-size:13px;color:#0c4a6e"></span></div>
+  <div class="akrow"><button type="button" class="akbtn go" id="akGo">Get Answer Key</button><button type="button" class="akbtn" id="akClr" style="background:#fff;color:#0c4a6e;border:1px solid #7dd3fc">Clear</button><span id="akMsg" style="font-size:13px;color:#0c4a6e"></span></div>
 </div>
 
   </div>
@@ -293,7 +322,7 @@ var SCT=50;
 function isOutQ(it){if(st.subj!=='CA')return true;var t=(it.e||'').replace(/<[^>]+>/g,' ');return /^\s*(What is the output|Write the output)/i.test(t);}
 function scPool(m){var on=lessonsOn(),M=st.med;if(st.cls==='11')return [];return (D[DK()].sc||[]).filter(function(it){return (!m||it.m===m)&&on.indexOf(it.l)>=0&&(!it.only||(M==='EM'&&it.only==='e')||(M==='TM'&&it.only==='t'));});}
 var LS='vv_qpg_v1';
-var st={cls:'12',subj:'CS',med:'EM',key:'none',lay:'full',title:'',seed:0,les:{},mode:'std',secs:null,time:''};
+var st={cls:'12',subj:'CS',med:'EM',key:'full',lay:'full',title:'',seed:0,les:{},mode:'std',secs:null,time:''};
 try{var sv=JSON.parse(localStorage.getItem(LS)||'{}');for(var k in sv)st[k]=sv[k];}catch(e){}st.lay='full';try{var UP=new URLSearchParams(location.search);if(/^(std|cust|sc)$/.test(UP.get('mode')||''))st.mode=UP.get('mode');if(/^(CS|CA)$/.test(UP.get('subj')||''))st.subj=UP.get('subj');if(/^(EM|TM|BI)$/.test(UP.get('med')||''))st.med=UP.get('med');if(/^(11|12)$/.test(UP.get('cls')||''))st.cls=UP.get('cls');}catch(e){}
 try{var qs=new URLSearchParams(location.search);['subj','med','key','mode'].forEach(function(k){if(qs.get(k))st[k]=qs.get(k);});if(qs.get('seed'))st.seed=+qs.get('seed');}catch(e){}
 if(!st.secs||!st.secs.length){var c0=st.cnt||{1:10,2:5,3:5,5:3};st.secs=[];[1,2,3,5].forEach(function(m){if(+c0[m])st.secs.push({q:m,g:+c0[m],a:+c0[m],k:m});});}
@@ -913,19 +942,27 @@ function pdfImages(buf){return loadPdf().then(function(lib){return lib.getDocume
   for(var i=1;i<=n;i++)ps.push(doc.getPage(i).then(function(p){var v=p.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;return p.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){return c;});}));
   return Promise.all(ps);});}
 
-$('akGo').onclick=function(){var f=$('akFile').files[0],t=$('akTxt').value.trim(),isOcr=false;
+function akReset(all){$('akRes').innerHTML='';$('akOv').classList.remove('on');msg('');if(all){$('akFile').value='';$('akTxt').value='';}}
+$('akClr').onclick=function(){akReset(true);};
+$('akGo').onclick=function(){var f=$('akFile').files[0],t=$('akTxt').value.trim(),isOcr=false;akReset(false);
   if(!f&&!t){msg('Choose a PDF or photo, or paste the questions.');return;}
   msg('Reading…');var buf=null;
   var p;if(!f)p=Promise.resolve(t);
   else if(/\.txt$/i.test(f.name))p=f.text();
   else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp)$/i.test(f.name)){isOcr=true;p=ocrImages([f]);}
   else p=f.arrayBuffer().then(function(b){buf=b;return pdfText(new Uint8Array(b.slice(0)));}).then(function(tx){if(norm(tx).length>=60)return tx;isOcr=true;msg('This looks like a scanned copy. Reading it…');return pdfImages(new Uint8Array(buf)).then(ocrImages);});
-  p.then(function(txt){txt=(txt||'')+(f&&t?'\n'+t:'');if(norm(txt).length<20){msg('Could not read any text. Use a clearer scan or photo, or paste the questions.');return;}msg('');run(txt,isOcr);})
+  p.then(function(txt){txt=(txt||'')+(f&&t?'\n'+t:'');if(norm(txt).length<(isOcr||f?20:6)){msg('Could not read any text. Use a clearer scan or photo, or paste the questions.');return;}msg('');run(txt,isOcr);})
    .catch(function(e){msg(e&&e.message==='ocr'?'Could not load the scanned-copy reader. Check the internet connection, or paste the questions.':'Could not read the file. Check the internet connection, or paste the questions instead.');});};
-$('akX').onclick=function(){$('akOv').classList.remove('on');};
+$('akX').onclick=function(){akReset(true);};
 $('akPr').onclick=function(){document.body.classList.add('akp');setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('akp')},500);},50);};
 window.vvAK=run;
 })();</script>
 
-</body>
+<script id="clrjs">(function(){var b=document.getElementById('bClr');if(!b)return;b.onclick=function(){try{localStorage.removeItem('vv_qpg_v1');}catch(e){}location.href=location.pathname;};})();</script><div id="pvbar"><span>Print Preview</span><button class="p" type="button" id="pvP">🖨 Print / PDF</button><button class="c" type="button" id="pvC">✕ Close</button></div>
+<script id="pvjs">(function(){var b=document.getElementById('bPrev');if(!b)return;var sh=document.querySelector('.sheet'),y=0;
+function fit(){if(!document.body.classList.contains('pvw'))return;sh.style.zoom='';var w=sh.getBoundingClientRect().width,z=Math.min(1,(window.innerWidth-12)/w);sh.style.zoom=z;}
+b.onclick=function(){y=window.scrollY;document.body.classList.add('pvw');fit();window.scrollTo(0,0);};
+document.getElementById('pvC').onclick=function(){document.body.classList.remove('pvw');sh.style.zoom='';window.scrollTo(0,y);};
+document.getElementById('pvP').onclick=function(){window.print();};
+window.addEventListener('resize',fit);window.addEventListener('beforeprint',function(){sh.style.zoom='';});window.addEventListener('afterprint',fit);})();</script><script id="keyfix">(function(){try{var v=window.vvSt&&window.vvSt();if(v&&v.key!=='full'&&v.key!=='det'){var b=document.querySelector('#sKey button[data-v="full"]');if(b)b.click();}}catch(e){}})();</script></body>
 </html>
