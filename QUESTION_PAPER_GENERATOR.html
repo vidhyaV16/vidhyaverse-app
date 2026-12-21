@@ -24,8 +24,8 @@ body{font-family:Poppins,'Noto Sans Tamil','Nirmala UI','Latha',system-ui,sans-s
 details.ls{margin-top:10px;border-top:1px dashed #fed7aa;padding-top:8px}
 details.ls summary{cursor:pointer;font-size:13px;font-weight:700;color:#9a3412;list-style:none}
 details.ls summary::-webkit-details-marker{display:none}
-details.ls summary:after{content:" ＋";color:#ea580c}
-details.ls[open] summary:after{content:" －"}
+details.ls summary:after{content:" ▾";color:#ea580c}
+details.ls[open] summary:after{content:" ▴"}
 .lgrid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:8px}
 .lgrid label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.35;color:#334155;padding:3px 0}
 .lgrid input{margin-top:2px;accent-color:#ea580c}
@@ -259,17 +259,267 @@ body .akbtn{background:#f0f9ff!important;color:#0c4a6e!important;border:1px soli
 body .akbtn:active{background:#0369a1!important;color:#fff!important}</style><style id="fitcss">body .smrow{margin-top:8px}body .acts.fitb,body .seg.fitb{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:flex-start;grid-template-columns:none!important}
 body .acts.fitb button,body .seg.fitb button{width:auto!important;flex:0 0 auto!important;padding:6px 12px!important;font-size:12.5px!important;white-space:nowrap}
 body .acts.fitb.clr{margin-top:8px}
-body .acts.fitb .b4{grid-column:auto}</style></head>
+body .acts.fitb .b4{grid-column:auto}</style><style id="akruncss">#lsBox{margin-top:10px;margin-bottom:6px}.akend{margin:14px 0 6px;padding:10px 12px;border:1.5px dashed #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e;font-weight:600;font-size:13px}.tag.run{background:#dbeafe;color:#1e40af}.akrun{margin:6px 0 2px}.akcode{width:100%;min-height:96px;box-sizing:border-box;font:12.5px/1.45 "JetBrains Mono",Consolas,monospace;border:1.5px solid #93c5fd;border-radius:10px;padding:8px;white-space:pre;tab-size:4}.akgo{margin:6px 0;padding:6px 14px;border-radius:999px;border:1.5px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700;cursor:pointer}.akgo:active{background:#2563eb;color:#fff}.akout{margin:0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;white-space:pre-wrap;font:12.5px/1.45 "JetBrains Mono",Consolas,monospace;min-height:1.4em}.akn{display:block;color:#64748b;font-size:11.5px;margin-top:4px}</style>
+<script>/* MiniPHP – a small PHP interpreter for classroom programs (runs offline in the browser) */
+const MiniPHP=(()=>{
+class PArr{constructor(){this.m=new Map();this.next=0}
+ static nk(k){if(typeof k==='boolean')return k?1:0;if(typeof k==='number')return Math.trunc(k);if(k===null)return '';if(typeof k==='string'&&/^(0|-?[1-9]\d*)$/.test(k))return parseInt(k);return k}
+ set(k,v){if(k===undefined){k=this.next}k=PArr.nk(k);this.m.set(k,v);if(typeof k==='number'&&k>=this.next)this.next=k+1}
+ get(k){return this.m.get(PArr.nk(k))}has(k){return this.m.has(PArr.nk(k))}
+ clone(){const a=new PArr();for(const[k,v]of this.m)a.m.set(k,v instanceof PArr?v.clone():v);a.next=this.next;return a}
+ get size(){return this.m.size}vals(){return[...this.m.values()]}}
+class PErr extends Error{constructor(kind,msg,line){super(msg);this.kind=kind;this.line=line}}
+const KW=new Set(['echo','print','if','else','elseif','while','do','for','foreach','as','switch','case','default','break','continue','function','return','static','global','array','true','false','null','and','or','not','endif','endwhile','endfor','endforeach']);
+function lex(src){const T=[];let i=0,line=1,php=false;const n=src.length;
+ const push=(t,v,extra)=>T.push(Object.assign({t,v,line},extra||{}));
+ while(i<n){
+  if(!php){let j=src.indexOf('<?php',i),k=src.indexOf('<?=',i);let st=-1,len=0,eq=false;
+   if(j>=0&&(k<0||j<=k)){st=j;len=5}else if(k>=0){st=k;len=3;eq=true}
+   const txt=st<0?src.slice(i):src.slice(i,st);if(txt)push('html',txt);line+=(txt.match(/\n/g)||[]).length;if(st<0)break;i=st+len;php=true;if(eq)push('id','echo');continue}
+  const c=src[i];
+  if(c==='\n'){line++;i++;continue}if(/\s/.test(c)){i++;continue}
+  if(src.startsWith('?>',i)){push('op',';');i+=2;if(src[i]==='\n'){i++;line++}php=false;continue}
+  if(c==='#'||src.startsWith('//',i)){while(i<n&&src[i]!=='\n'&&!src.startsWith('?>',i))i++;continue}
+  if(src.startsWith('/*',i)){const e=src.indexOf('*/',i+2);const end=e<0?n:e+2;line+=(src.slice(i,end).match(/\n/g)||[]).length;i=end;continue}
+  if(c==='$'&&/[A-Za-z_]/.test(src[i+1]||'')){let j=i+1;while(j<n&&/\w/.test(src[j]))j++;push('var',src.slice(i+1,j));i=j;continue}
+  if(/\d/.test(c)||(c==='.'&&/\d/.test(src[i+1]||''))){let m=src.slice(i).match(/^(\d*\.\d+|\d+\.?\d*)([eE][+-]?\d+)?/)[0];push('num',m.includes('.')||/e/i.test(m)?parseFloat(m):parseInt(m));i+=m.length;continue}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/\w/.test(src[j]))j++;push('id',src.slice(i,j));i=j;continue}
+  if(c==='"'||c==="'"){let j=i+1,s='';const l0=line;while(j<n&&src[j]!==c){if(src[j]==='\\'&&j+1<n){s+=src[j]+src[j+1];j+=2;continue}if(src[j]==='\n')line++;s+=src[j++]}
+   if(j>=n)throw new PErr('Parse','syntax error, unterminated string',l0);push('str',s,{dq:c==='"'});i=j+1;continue}
+  const ops=['===','!==','<=>','**=','.=','+=','-=','*=','/=','%=','==','!=','<>','<=','>=','&&','||','++','--','=>','->','::','**'];
+  const o=ops.find(o=>src.startsWith(o,i));if(o){push('op',o);i+=o.length;continue}
+  if('+-*/%=<>!.,;(){}[]?:&|'.includes(c)){push('op',c);i++;continue}
+  throw new PErr('Parse',`syntax error, unexpected character "${c}"`,line)}
+ push('eof','');return T}
+function unescDQ(s){return s.replace(/\\([nrtv\\$"e0]|x[0-9a-fA-F]{1,2})/g,(m,a)=>a==='n'?'\n':a==='r'?'\r':a==='t'?'\t':a==='v'?'\v':a==='e'?'\x1b':a==='0'?'\0':a[0]==='x'?String.fromCharCode(parseInt(a.slice(1),16)):a)}
+function parse(T){let p=0;const pk=(o=0)=>T[p+o],nx=()=>T[p++];
+ const isOp=(v,o=0)=>pk(o).t==='op'&&pk(o).v===v,isKw=(v,o=0)=>pk(o).t==='id'&&pk(o).v.toLowerCase()===v;
+ const desc=t=>t.t==='eof'?'end of file':t.t==='var'?'variable "$'+t.v+'"':t.t==='str'?'string content':t.t==='num'?'integer "'+t.v+'"':t.t==='html'?'inline html':(t.t==='id'?'identifier "':'token "')+t.v+'"';
+ const err=(t=pk())=>{throw new PErr('Parse','syntax error, unexpected '+desc(t),t.line)};
+ const eat=v=>{if(isOp(v))return nx();if(v===';'&&pk().t==='html')return;err()};
+ const eatKw=v=>{if(isKw(v))return nx();err()};
+ function block(){if(isOp('{')){nx();const b=[];while(!isOp('}')){if(pk().t==='eof')err();b.push(stmt())}nx();return{k:'blk',b}}return stmt()}
+ function altBlock(...ends){const b=[];while(!ends.some(e=>isKw(e))){if(pk().t==='eof')err();b.push(stmt())}return{k:'blk',b}}
+ function stmt(){const t=pk(),line=t.line;
+  if(t.t==='html'){nx();return{k:'html',v:t.v,line}}
+  if(isOp(';')){nx();return{k:'nop'}}
+  if(isOp('{'))return block();
+  if(t.t==='id'){const w=t.v.toLowerCase();
+   if(w==='echo'){nx();const a=[expr()];while(isOp(',')){nx();a.push(expr())}eat(';');return{k:'echo',a,line}}
+   if(w==='if'){nx();eat('(');const c=expr();eat(')');
+    if(isOp(':')){nx();const th=altBlock('elseif','else','endif');let el=null;const chain=[];
+     while(isKw('elseif')){nx();eat('(');const c2=expr();eat(')');eat(':');chain.push([c2,altBlock('elseif','else','endif')])}
+     if(isKw('else')){nx();eat(':');el=altBlock('endif')}eatKw('endif');eat(';');
+     for(let i=chain.length-1;i>=0;i--)el={k:'if',c:chain[i][0],th:chain[i][1],el,line};return{k:'if',c,th,el,line}}
+    const th=block();let el=null;
+    if(isKw('elseif')){T[p]={...T[p],v:'if'};el=stmt()}else if(isKw('else')){nx();el=block()}
+    return{k:'if',c,th,el,line}}
+   if(w==='while'){nx();eat('(');const c=expr();eat(')');let b;if(isOp(':')){nx();b=altBlock('endwhile');nx();eat(';')}else b=block();return{k:'while',c,b,line}}
+   if(w==='do'){nx();const b=block();eatKw('while');eat('(');const c=expr();eat(')');eat(';');return{k:'do',c,b,line}}
+   if(w==='for'){nx();eat('(');const L=end=>{const a=[];if(isOp(end))return a;a.push(expr());while(isOp(',')){nx();a.push(expr())}return a};
+    const i1=L(';');eat(';');const c=L(';');eat(';');const i3=L(')');eat(')');let b;if(isOp(':')){nx();b=altBlock('endfor');nx();eat(';')}else b=block();return{k:'for',i1,c,i3,b,line}}
+   if(w==='foreach'){nx();eat('(');const a=expr();eatKw('as');let kv=null,v=lval();if(isOp('=>')){nx();kv=v;v=lval()}eat(')');let b;if(isOp(':')){nx();b=altBlock('endforeach');nx();eat(';')}else b=block();return{k:'foreach',a,kv,v,b,line}}
+   if(w==='switch'){nx();eat('(');const s=expr();eat(')');eat('{');const cs=[];
+    while(!isOp('}')){if(isKw('case')){nx();const e=expr();if(isOp(':')||isOp(';'))nx();else err();cs.push({e,b:[]})}else if(isKw('default')){nx();if(isOp(':')||isOp(';'))nx();else err();cs.push({e:null,b:[]})}else{if(!cs.length||pk().t==='eof')err();cs[cs.length-1].b.push(stmt())}}
+    nx();return{k:'switch',s,cs,line}}
+   if(w==='break'||w==='continue'){nx();let lv=1;if(pk().t==='num')lv=nx().v;eat(';');return{k:w,lv,line}}
+   if(w==='return'){nx();let e=null;if(!isOp(';')&&pk().t!=='html')e=expr();eat(';');return{k:'ret',e,line}}
+   if(w==='function'&&pk(1).t==='id'){nx();const name=nx().v;eat('(');const ps=[];
+    while(!isOp(')')){let ref=false;if(isOp('&')){nx();ref=true}if(pk().t!=='var')err();const pn=nx().v;let d=null;if(isOp('=')){nx();d=expr()}ps.push({n:pn,d,ref});if(isOp(','))nx();else if(!isOp(')'))err()}
+    nx();if(!isOp('{'))err();const b=block();return{k:'func',name,ps,b,line}}
+   if(w==='static'&&pk(1).t==='var'){nx();const vs=[];do{if(isOp(','))nx();const n=nx().v;let e=null;if(isOp('=')){nx();e=expr()}vs.push({n,e})}while(isOp(','));eat(';');return{k:'static',vs,line}}
+   if(w==='global'){nx();const vs=[];do{if(isOp(','))nx();if(pk().t!=='var')err();vs.push(nx().v)}while(isOp(','));eat(';');return{k:'global',vs,line}}
+   if(['else','elseif','case','default','endif','endwhile','endfor','endforeach'].includes(w))err()}
+  const e=expr();eat(';');return{k:'expr',e,line}}
+ function lval(){const e=postfix();if(e.k!=='var'&&e.k!=='idx')err();return e}
+ const ASG=['=','+=','-=','*=','/=','.=','%=','**='];
+ function expr(){return lowOr()}
+ function lowOr(){let l=lowAnd();while(isKw('or')){const line=nx().line;l={k:'bin',o:'||',l,r:lowAnd(),line}}return l}
+ function lowAnd(){let l=assign();while(isKw('and')){const line=nx().line;l={k:'bin',o:'&&',l,r:assign(),line}}return l}
+ function assign(){const st=p;const l=tern();if(pk().t==='op'&&ASG.includes(pk().v)){if(l.k!=='var'&&l.k!=='idx')err();const o=nx().v,line=pk().line;return{k:'asg',o,l,r:assign(),line}}return l}
+ function tern(){let c=bin(0);if(isOp('?')){nx();if(isOp(':')){nx();return{k:'elvis',c,b:tern()}}const a=assign();eat(':');return{k:'tern',c,a,b:assign()}}return c}
+ const LV=[['||'],['&&'],['==','!=','===','!==','<>','<=>'],['<','>','<=','>='],['.'],['+','-'],['*','/','%']];
+ function bin(lv){if(lv>=LV.length)return pow();let l=bin(lv+1);while(pk().t==='op'&&LV[lv].includes(pk().v)){const t=nx();l={k:'bin',o:t.v,l,r:bin(lv+1),line:t.line}}return l}
+ function pow(){const b=unary();if(isOp('**')){nx();return{k:'bin',o:'**',l:b,r:pow()}}return b}
+ function unary(){const t=pk();
+  if(t.t==='op'&&(t.v==='!'||t.v==='-'||t.v==='+')){nx();return{k:'un',o:t.v,e:unary(),line:t.line}}
+  if(t.t==='op'&&(t.v==='++'||t.v==='--')){nx();const e=lval();return{k:'inc',o:t.v,pre:true,e,line:t.line}}
+  if(t.t==='op'&&t.v==='('&&pk(1).t==='id'&&/^(int|integer|float|double|string|bool|boolean|array)$/i.test(pk(1).v)&&isOp(')',2)){nx();const ty=nx().v.toLowerCase();nx();return{k:'cast',ty,e:unary()}}
+  if(t.t==='id'&&t.v.toLowerCase()==='print'){nx();return{k:'print',e:assign(),line:t.line}}
+  return postfix()}
+ function postfix(){let e=primary();
+  for(;;){if(isOp('[')){const line=nx().line;if(isOp(']')){nx();e={k:'idx',b:e,i:null,line};continue}const i=expr();eat(']');e={k:'idx',b:e,i,line};continue}
+   if(isOp('++')||isOp('--')){if(e.k!=='var'&&e.k!=='idx')break;const o=nx().v;e={k:'inc',o,pre:false,e,line:pk().line};continue}break}
+  return e}
+ function args(){eat('(');const a=[];while(!isOp(')')){a.push(expr());if(isOp(','))nx();else if(!isOp(')'))err()}nx();return a}
+ function primary(){const t=pk();
+  if(t.t==='var'){nx();return{k:'var',n:t.v,line:t.line}}
+  if(t.t==='num'){nx();return{k:'lit',v:t.v}}
+  if(t.t==='str'){nx();return t.dq?interp(t.v,t.line):{k:'lit',v:t.v.replace(/\\([\\'])/g,'$1')}}
+  if(isOp('(')){nx();const e=expr();eat(')');return e}
+  if(isOp('[')){nx();return arrLit(']')}
+  if(t.t==='id'){const w=t.v.toLowerCase();
+   if(w==='true'){nx();return{k:'lit',v:true}}if(w==='false'){nx();return{k:'lit',v:false}}if(w==='null'){nx();return{k:'lit',v:null}}
+   if(w==='array'&&isOp('(',1)){nx();nx();return arrLit(')')}
+   if(['isset','empty'].includes(w)){nx();eat('(');const a=[expr()];while(isOp(',')){nx();a.push(expr())}eat(')');return{k:w,a,line:t.line}}
+   if(isOp('(',1)&&!KW.has(w)){nx();return{k:'call',n:t.v,a:args(),line:t.line}}
+   if(/^[A-Z_][A-Z0-9_]*$/.test(t.v)&&!KW.has(w)){nx();return{k:'const',n:t.v,line:t.line}}}
+  err()}
+ function arrLit(end){const it=[];while(!isOp(end)){const a=expr();if(isOp('=>')){nx();it.push([a,expr()])}else it.push([null,a]);if(isOp(','))nx();else if(!isOp(end))err()}nx();return{k:'arr',it}}
+ function interp(raw,line){const parts=[];let i=0,buf='';
+  while(i<raw.length){const c=raw[i];
+   if(c==='\\'&&i+1<raw.length){buf+=raw[i]+raw[i+1];i+=2;continue}
+   if(c==='{'&&raw[i+1]==='$'){let d=1,j=i+1;while(j<raw.length&&d){if(raw[j]==='{')d++;else if(raw[j]==='}')d--;j++}
+    if(buf){parts.push({k:'lit',v:unescDQ(buf)});buf=''}const sub=parse2('<?php '+raw.slice(i+1,j-1)+';');parts.push(sub);i=j;continue}
+   if(c==='$'&&/[A-Za-z_]/.test(raw[i+1]||'')){let j=i+1;while(j<raw.length&&/\w/.test(raw[j]))j++;let e={k:'var',n:raw.slice(i+1,j),line};
+    if(raw[j]==='['){const m=raw.slice(j).match(/^\[(-?\d+|[A-Za-z_]\w*|'[^']*'|\$\w+)\]/);if(m){let ks=m[1],ke;if(ks[0]==='$')ke={k:'var',n:ks.slice(1),line};else if(/^-?\d+$/.test(ks))ke={k:'lit',v:parseInt(ks)};else ke={k:'lit',v:ks.replace(/^'|'$/g,'')};e={k:'idx',b:e,i:ke,line};j+=m[0].length}}
+    if(buf){parts.push({k:'lit',v:unescDQ(buf)});buf=''}parts.push(e);i=j;continue}
+   buf+=c;i++}
+  if(buf)parts.push({k:'lit',v:unescDQ(buf)});
+  if(!parts.length)return{k:'lit',v:''};if(parts.length===1&&parts[0].k==='lit')return parts[0];return{k:'cat',parts,line}}
+ const prog=[];while(pk().t!=='eof')prog.push(stmt());return prog}
+function parse2(src){const T=lex(src);let p=0;return(function(){const pr=parse(T);const s=pr.find(x=>x.k==='expr');return s?s.e:{k:'lit',v:''}})()}
+/* ---------- runtime ---------- */
+function fmtNum(x){if(Number.isInteger(x))return String(x);if(!isFinite(x))return x>0?'INF':(x<0?'-INF':'NAN');let s=String(Number(x.toPrecision(14)));if(/e/.test(s)){const m=s.match(/^(-?[\d.]+)e([+-])(\d+)$/);s=m[1]+'E'+m[2]+m[3]}return s}
+function run(src,opt={}){const file=opt.file||'program.php';let out='',steps=0;const MAX=opt.max||200000;
+ const warn=(m,line)=>{out+=`<br />\n<b>Warning</b>:  ${m} in <b>${file}</b> on line <b>${line}</b><br />\n`};
+ const toStr=(v,line)=>{if(v===null||v===undefined||v===false)return'';if(v===true)return'1';if(typeof v==='number')return fmtNum(v);if(v instanceof PArr){warn('Array to string conversion',line);return'Array'}return String(v)};
+ const toNum=(v,line)=>{if(typeof v==='number')return v;if(v===null||v===undefined||v===false)return 0;if(v===true)return 1;if(v instanceof PArr)throw new PErr('Fatal','Uncaught TypeError: Unsupported operand types: array',line);
+  const s=String(v).trim();const m=s.match(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);if(!m){throw new PErr('Fatal',`Uncaught TypeError: Unsupported operand types: string "${v}" is non-numeric`,line)}if(m[0].length<s.length)warn('A non-numeric value encountered',line);return /[.eE]/.test(m[0])?parseFloat(m[0]):parseInt(m[0])};
+ const truthy=v=>!(v===null||v===undefined||v===false||v===0||v===''||v==='0'||(v instanceof PArr&&v.size===0));
+ const isNumStr=v=>typeof v==='string'&&/^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/.test(v);
+ const loose=(a,b)=>{if(typeof a==='number'&&typeof b==='number')return a==b;if(typeof a==='boolean'||typeof b==='boolean'||a===null||b===null)return truthy(a)===truthy(b);
+  if(typeof a==='number'&&isNumStr(b)||typeof b==='number'&&isNumStr(a)||isNumStr(a)&&isNumStr(b))return Number(a)==Number(b);if(typeof a==='number'||typeof b==='number')return String(a)===String(b);
+  if(a instanceof PArr&&b instanceof PArr){if(a.size!==b.size)return false;for(const[k,v]of a.m)if(!b.m.has(k)||!loose(v,b.m.get(k)))return false;return true}return String(a)===String(b)};
+ const cmp=(a,b)=>{if(typeof a==='string'&&typeof b==='string'&&!(isNumStr(a)&&isNumStr(b)))return a<b?-1:a>b?1:0;const x=typeof a==='string'?(isNumStr(a)?Number(a):a):toNum(a),y=typeof b==='string'?(isNumStr(b)?Number(b):b):toNum(b);if(typeof x==='string'||typeof y==='string'){const s=String(x),t=String(y);return s<t?-1:s>t?1:0}return x<y?-1:x>y?1:0};
+ const strict=(a,b)=>{if(a instanceof PArr&&b instanceof PArr)return loose(a,b);if(typeof a==='number'&&typeof b==='number')return Number.isInteger(a)===Number.isInteger(b)&&a===b;return a===b};
+ const funcs=new Map(),statics=new Map(),consts=new Map(Object.entries({PHP_EOL:'\n',PHP_INT_MAX:9007199254740991,M_PI:Math.PI,PHP_VERSION:'8.2.0'}));
+ const G={};let curF=null;
+ class Brk{constructor(n){this.n=n}}class Cnt{constructor(n){this.n=n}}class Ret{constructor(v){this.v=v}}
+ let lastLine=0;const tick=line=>{if(line)lastLine=line;if(++steps>MAX)throw new PErr('Fatal','Maximum execution time of 30 seconds exceeded (infinite loop?)',lastLine)};
+ const B={strlen:s=>toStr(s).length,strrev:s=>[...toStr(s)].reverse().join(''),strtoupper:s=>toStr(s).toUpperCase(),strtolower:s=>toStr(s).toLowerCase(),ucfirst:s=>{s=toStr(s);return s.charAt(0).toUpperCase()+s.slice(1)},ucwords:s=>toStr(s).replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()),lcfirst:s=>{s=toStr(s);return s.charAt(0).toLowerCase()+s.slice(1)},
+  str_repeat:(s,n)=>toStr(s).repeat(Math.max(0,toNum(n))),str_word_count:s=>(toStr(s).match(/[A-Za-z'-]+/g)||[]).length,strpos:(h,n)=>{const i=toStr(h).indexOf(toStr(n));return i<0?false:i},str_replace:(a,b,s)=>toStr(s).split(toStr(a)).join(toStr(b)),
+  substr:(s,st,l)=>{s=toStr(s);st=toNum(st);if(st<0)st=Math.max(0,s.length+st);let e=l===undefined||l===null?s.length:(toNum(l)<0?s.length+toNum(l):st+toNum(l));return s.slice(st,e)},trim:s=>toStr(s).trim(),ltrim:s=>toStr(s).replace(/^\s+/,''),rtrim:s=>toStr(s).replace(/\s+$/,''),strcmp:(a,b)=>{a=toStr(a);b=toStr(b);return a<b?-1:a>b?1:0},nl2br:s=>toStr(s).replace(/\n/g,'<br />\n'),
+  abs:x=>Math.abs(toNum(x)),sqrt:x=>Math.sqrt(toNum(x)),pow:(a,b)=>Math.pow(toNum(a),toNum(b)),round:(x,d)=>{const f=Math.pow(10,d?toNum(d):0);return Math.round(toNum(x)*f)/f+0.0},floor:x=>Math.floor(toNum(x)),ceil:x=>Math.ceil(toNum(x)),intdiv:(a,b)=>Math.trunc(toNum(a)/toNum(b)),pi:()=>Math.PI,
+  rand:(a,b)=>a===undefined?Math.floor(Math.random()*2147483647):toNum(a)+Math.floor(Math.random()*(toNum(b)-toNum(a)+1)),mt_rand:(a,b)=>B.rand(a,b),
+  min:(...a)=>{const v=a.length===1&&a[0]instanceof PArr?a[0].vals():a;return v.reduce((m,x)=>cmp(x,m)<0?x:m)},max:(...a)=>{const v=a.length===1&&a[0]instanceof PArr?a[0].vals():a;return v.reduce((m,x)=>cmp(x,m)>0?x:m)},
+  count:a=>a instanceof PArr?a.size:1,sizeof:a=>B.count(a),array_sum:a=>a.vals().reduce((s,x)=>s+toNum(x),0),array_product:a=>a.vals().reduce((s,x)=>s*toNum(x),1),in_array:(n,a)=>a.vals().some(x=>loose(x,n)),
+  implode:(g,a)=>{if(g instanceof PArr)[g,a]=[a===undefined?'':a,g];return a.vals().map(x=>toStr(x)).join(toStr(g))},join:(g,a)=>B.implode(g,a),explode:(d,s)=>{const r=new PArr();toStr(s).split(toStr(d)).forEach(x=>r.set(undefined,x));return r},
+  array_keys:a=>{const r=new PArr();for(const k of a.m.keys())r.set(undefined,k);return r},array_values:a=>{const r=new PArr();a.vals().forEach(v=>r.set(undefined,v));return r},array_reverse:a=>{const r=new PArr();[...a.m].reverse().forEach(([k,v])=>typeof k==='number'?r.set(undefined,v):r.set(k,v));return r},
+  range:(a,b,s)=>{const r=new PArr();a=toNum(a);b=toNum(b);s=Math.abs(s?toNum(s):1);if(a<=b)for(let i=a;i<=b;i+=s)r.set(undefined,i);else for(let i=a;i>=b;i-=s)r.set(undefined,i);return r},
+  is_numeric:v=>typeof v==='number'||isNumStr(v),is_int:v=>typeof v==='number'&&Number.isInteger(v),is_string:v=>typeof v==='string',is_array:v=>v instanceof PArr,is_float:v=>typeof v==='number'&&!Number.isInteger(v),is_bool:v=>typeof v==='boolean',is_null:v=>v===null||v===undefined,
+  intval:v=>Math.trunc(typeof v==='string'?(parseFloat(v)||0):toNum(v)),floatval:v=>typeof v==='string'?(parseFloat(v)||0):toNum(v),strval:v=>toStr(v),gettype:v=>v===null||v===undefined?'NULL':typeof v==='boolean'?'boolean':typeof v==='number'?(Number.isInteger(v)?'integer':'double'):v instanceof PArr?'array':'string',
+  number_format:(x,d)=>{d=d?toNum(d):0;return toNum(x).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',').replace(/(\.\d*?),/g,'$1')},
+  date:f=>{const D=new Date(),p=n=>String(n).padStart(2,'0'),M=['January','February','March','April','May','June','July','August','September','October','November','December'],W=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];return toStr(f).replace(/[dDjlmMnFYyHhisA]/g,c=>({d:p(D.getDate()),j:D.getDate(),D:W[D.getDay()].slice(0,3),l:W[D.getDay()],m:p(D.getMonth()+1),n:D.getMonth()+1,M:M[D.getMonth()].slice(0,3),F:M[D.getMonth()],Y:D.getFullYear(),y:String(D.getFullYear()).slice(2),H:p(D.getHours()),h:p(D.getHours()%12||12),i:p(D.getMinutes()),s:p(D.getSeconds()),A:D.getHours()<12?'AM':'PM'})[c])},
+  print_r:(v,r)=>{const f=(v,ind)=>{if(!(v instanceof PArr))return toStr(v);let s='Array\n'+ind+'(\n';for(const[k,x]of v.m)s+=ind+'    ['+k+'] => '+f(x,ind+'        ')+'\n';return s+ind+')\n'};const s=f(v,'');if(truthy(r))return s;out+=s;return true},
+  var_dump:(...a)=>{const f=(v,ind)=>{if(v===null||v===undefined)return ind+'NULL\n';if(typeof v==='boolean')return ind+'bool('+v+')\n';if(typeof v==='number')return ind+(Number.isInteger(v)?'int(':'float(')+fmtNum(v)+')\n';if(typeof v==='string')return ind+'string('+new TextEncoder().encode(v).length+') "'+v+'"\n';let s=ind+'array('+v.size+') {\n';for(const[k,x]of v.m)s+=ind+'  ['+(typeof k==='number'?k:'"'+k+'"')+']=>\n'+f(x,ind+'  ');return s+ind+'}\n'};a.forEach(v=>out+=f(v,''));return null},
+  printf:(f,...a)=>{const s=B.sprintf(f,...a);out+=s;return s.length},
+  sprintf:(f,...a)=>{let i=0;return toStr(f).replace(/%(%|([-+0 ]*)(\d+)?(?:\.(\d+))?([sdfFuxXbco]))/g,(m,all,fl,w,pr,t)=>{if(all==='%')return'%';let v=a[i++],s;if(t==='d'||t==='u')s=String(Math.trunc(toNum(v)));else if(t==='f'||t==='F')s=toNum(v).toFixed(pr===undefined?6:+pr);else if(t==='x')s=Math.trunc(toNum(v)).toString(16);else if(t==='X')s=Math.trunc(toNum(v)).toString(16).toUpperCase();else if(t==='b')s=Math.trunc(toNum(v)).toString(2);else if(t==='o')s=Math.trunc(toNum(v)).toString(8);else if(t==='c')s=String.fromCharCode(toNum(v));else{s=toStr(v);if(pr!==undefined)s=s.slice(0,+pr)}if(fl&&fl.includes('+')&&/[dfF]/.test(t)&&toNum(v)>=0)s='+'+s;if(w&&s.length<+w)s=fl&&fl.includes('-')?s.padEnd(+w):s.padStart(+w,fl&&fl.includes('0')?'0':' ');return s})},
+  define:(n,v)=>{consts.set(toStr(n),v);return true},function_exists:n=>funcs.has(toStr(n).toLowerCase())||toStr(n).toLowerCase()in B,
+  max_:0};
+ const REF={sort:1,rsort:1,asort:1,arsort:1,ksort:1,krsort:1,array_push:1,array_pop:1,array_shift:1,array_unshift:1,shuffle:1};
+ function scope(){return curF?curF.vars:G}
+ function getVar(n,line,quiet){if(n==='this')return null;const S=scope();if(!(n in S)){if(!quiet)warn('Undefined variable $'+n,line);return null}return S[n]}
+ function ref(e,create){/* returns {get,set} */
+  if(e.k==='var'){const S=scope();return{get:()=>S[e.n],set:v=>{S[e.n]=v},has:()=>e.n in S}}
+  if(e.k==='idx'){const br=ref(e.b,true);return{get:()=>{const a=br.get();if(!(a instanceof PArr))return undefined;const k=e.i===null?undefined:ev(e.i);return a.get(k)},
+   set:v=>{let a=br.get();if(a===undefined||a===null||a===''){a=new PArr();br.set(a)}if(!(a instanceof PArr)){if(typeof a==='string')throw new PErr('Fatal','Uncaught Error: [] operator not supported for strings',e.line);throw new PErr('Fatal','Uncaught Error: Cannot use a scalar value as an array',e.line)}a.set(e.i===null?undefined:ev(e.i),v)},has:()=>{const a=br.get();return a instanceof PArr&&e.i!==null&&a.has(ev(e.i))}}}
+  throw new PErr('Fatal','Cannot assign to this expression',e.line)}
+ const cp=v=>v instanceof PArr?v.clone():v;
+ function arith(o,a,b,line){if(o==='.')return toStr(a,line)+toStr(b,line);if(o==='+'&&a instanceof PArr&&b instanceof PArr){const r=a.clone();for(const[k,v]of b.m)if(!r.m.has(k))r.set(k,cp(v));return r}
+  const x=toNum(a,line),y=toNum(b,line);
+  switch(o){case'+':return x+y;case'-':return x-y;case'*':return x*y;case'**':return Math.pow(x,y);
+   case'/':if(y===0)throw new PErr('Fatal','Uncaught DivisionByZeroError: Division by zero',line);return x/y;
+   case'%':{const xi=Math.trunc(x),yi=Math.trunc(y);if(yi===0)throw new PErr('Fatal','Uncaught DivisionByZeroError: Modulo by zero',line);return xi%yi}}}
+ function ev(e){switch(e.k){
+  case'lit':return e.v;
+  case'var':return getVar(e.n,e.line);
+  case'cat':return e.parts.map(p=>toStr(ev(p),e.line)).join('');
+  case'const':if(consts.has(e.n))return consts.get(e.n);throw new PErr('Fatal',`Uncaught Error: Undefined constant "${e.n}"`,e.line);
+  case'idx':{if(e.i===null)throw new PErr('Fatal','Uncaught Error: Cannot use [] for reading',e.line);const a=ev(e.b),k=ev(e.i);
+   if(typeof a==='string'){let i=toNum(k);if(i<0)i+=a.length;if(i>=a.length||i<0){warn(`Uninitialized string offset ${toNum(k)}`,e.line);return''}return a[i]}
+   if(!(a instanceof PArr)){if(a!==null)warn('Trying to access array offset on value of type '+B.gettype(a).replace('integer','int').replace('double','float'),e.line);else warn('Trying to access array offset on value of type null',e.line);return null}
+   if(!a.has(k)){warn(typeof PArr.nk(k)==='number'?`Undefined array key ${PArr.nk(k)}`:`Undefined array key "${k}"`,e.line);return null}return a.get(k)}
+  case'arr':{const a=new PArr();for(const[k,v]of e.it)a.set(k===null?undefined:ev(k),cp(ev(v)));return a}
+  case'asg':{const r=ref(e.l);if(e.o==='='){const v=cp(ev(e.r));r.set(v);return v}
+   const cur=e.l.k==='var'?getVar(e.l.n,e.line):ev(e.l);const v=arith(e.o.slice(0,-1),cur,ev(e.r),e.line);r.set(v);return v}
+  case'inc':{const r=ref(e.e);let old=e.e.k==='var'?(r.has()?r.get():(warn('Undefined variable $'+e.e.n,e.line),null)):r.get();let nv;
+   if(old===null||old===undefined)nv=e.o==='++'?1:null;else if(typeof old==='string'&&!isNumStr(old))nv=e.o==='++'?strInc(old):old;else nv=toNum(old)+(e.o==='++'?1:-1);r.set(nv);return e.pre?nv:old}
+  case'un':{const v=ev(e.e);if(e.o==='!')return!truthy(v);if(e.o==='-')return-toNum(v,e.line);return toNum(v,e.line)}
+  case'cast':{const v=ev(e.e);if(e.ty.startsWith('int'))return B.intval(v);if(e.ty==='float'||e.ty==='double')return B.floatval(v);if(e.ty==='string')return toStr(v);if(e.ty.startsWith('bool'))return truthy(v);if(v instanceof PArr)return v;const a=new PArr();if(v!==null)a.set(undefined,v);return a}
+  case'print':{const v=toStr(ev(e.e),e.line);out+=v;return 1}
+  case'tern':return truthy(ev(e.c))?ev(e.a):ev(e.b);
+  case'elvis':{const v=ev(e.c);return truthy(v)?v:ev(e.b)}
+  case'isset':return e.a.every(x=>{try{const r=ref(x);return r.has()&&r.get()!==null&&r.get()!==undefined}catch(_){return false}});
+  case'empty':{try{const r=ref(e.a[0]);return!r.has()||!truthy(r.get())}catch(_){return!truthy(ev(e.a[0]))}}
+  case'bin':{if(e.o==='&&')return truthy(ev(e.l))&&truthy(ev(e.r));if(e.o==='||')return truthy(ev(e.l))||truthy(ev(e.r));
+   const a=ev(e.l),b=ev(e.r);switch(e.o){case'==':return loose(a,b);case'!=':case'<>':return!loose(a,b);case'===':return strict(a,b);case'!==':return!strict(a,b);
+    case'<':return cmp(a,b)<0;case'>':return cmp(a,b)>0;case'<=':return cmp(a,b)<=0;case'>=':return cmp(a,b)>=0;case'<=>':return cmp(a,b)}return arith(e.o,a,b,e.line)}
+  case'call':return call(e);}
+  throw new PErr('Fatal','Unsupported expression',e.line)}
+ function strInc(s){if(!s)return'1';let a=s.split(''),i=a.length-1;for(;i>=0;i--){const c=a[i];if(c==='z'){a[i]='a'}else if(c==='Z'){a[i]='A'}else if(c==='9'){a[i]='0'}else if(/[a-yA-Y0-8]/.test(c)){a[i]=String.fromCharCode(c.charCodeAt(0)+1);return a.join('')}else return a.join('')}const f=s[0];return(f==='z'?'a':f==='Z'?'A':'1')+a.join('')}
+ function call(e){const n=e.n.toLowerCase();tick(e.line);
+  if(funcs.has(n)){const f=funcs.get(n);if(e.a.length<f.ps.filter(p=>!p.d).length)throw new PErr('Fatal',`Uncaught ArgumentCountError: Too few arguments to function ${f.name}(), ${e.a.length} passed and at least ${f.ps.filter(p=>!p.d).length} expected`,e.line);
+   const vars={},refs=[];f.ps.forEach((p,i)=>{if(i<e.a.length){if(p.ref&&(e.a[i].k==='var'||e.a[i].k==='idx')){const r=ref(e.a[i]);vars[p.n]=r.get();refs.push([p.n,r])}else vars[p.n]=cp(ev(e.a[i]))}else vars[p.n]=ev(p.d)});
+   const saved=curF;curF={f,vars};if(depth++>500)throw new PErr('Fatal','Maximum function nesting level reached',e.line);let rv=null;
+   try{execAll(f.b.b)}catch(x){if(x instanceof Ret)rv=x.v;else{depth--;curF=saved;throw x}}depth--;refs.forEach(([pn,r])=>r.set(curF.vars[pn]));curF=saved;return rv}
+  if(REF[n]){const r=ref(e.a[0]);let a=r.get();if(!(a instanceof PArr))throw new PErr('Fatal',`Uncaught TypeError: ${n}(): Argument #1 ($array) must be of type array`,e.line);
+   const vals=a.vals(),ents=[...a.m];let res=true,na;const num=(x,y)=>cmp(x,y);
+   const rebuild=list=>{const t=new PArr();list.forEach(v=>t.set(undefined,v));return t};
+   switch(n){case'sort':na=rebuild(vals.sort(num));break;case'rsort':na=rebuild(vals.sort((x,y)=>num(y,x)));break;
+    case'asort':na=new PArr();ents.sort((x,y)=>num(x[1],y[1])).forEach(([k,v])=>na.set(k,v));break;case'arsort':na=new PArr();ents.sort((x,y)=>num(y[1],x[1])).forEach(([k,v])=>na.set(k,v));break;
+    case'ksort':na=new PArr();ents.sort((x,y)=>num(x[0],y[0])).forEach(([k,v])=>na.set(k,v));break;case'krsort':na=new PArr();ents.sort((x,y)=>num(y[0],x[0])).forEach(([k,v])=>na.set(k,v));break;
+    case'shuffle':na=rebuild(vals.sort(()=>Math.random()-.5));break;
+    case'array_push':e.a.slice(1).forEach(x=>a.set(undefined,cp(ev(x))));res=a.size;na=a;break;
+    case'array_pop':{const ks=[...a.m.keys()];if(!ks.length)return null;const k=ks.pop();res=a.m.get(k);a.m.delete(k);a.next=0;for(const kk of a.m.keys())if(typeof kk==='number'&&kk>=a.next)a.next=kk+1;na=a;break}
+    case'array_shift':{if(!ents.length)return null;res=ents[0][1];na=new PArr();ents.slice(1).forEach(([k,v])=>typeof k==='number'?na.set(undefined,v):na.set(k,v));break}
+    case'array_unshift':{na=new PArr();e.a.slice(1).forEach(x=>na.set(undefined,cp(ev(x))));ents.forEach(([k,v])=>typeof k==='number'?na.set(undefined,v):na.set(k,v));res=na.size;break}}
+   r.set(na);return res}
+  if(n in B&&n!=='max_'){const args=e.a.map(ev);return B[n](...args)}
+  throw new PErr('Fatal',`Uncaught Error: Call to undefined function ${e.n}()`,e.line)}
+ let depth=0;
+ function hoist(list){for(const s of list){if(s.k==='func'){const n=s.name.toLowerCase();if(funcs.has(n)||n in B)throw new PErr('Fatal',`Cannot redeclare ${s.name}()`,s.line);funcs.set(n,s)}}}
+ function execAll(list){for(const s of list)exec(s)}
+ function loopBody(b){try{exec(b)}catch(x){if(x instanceof Brk){if(x.n>1)throw new Brk(x.n-1);return'break'}if(x instanceof Cnt){if(x.n>1)throw new Cnt(x.n-1);return'cont'}throw x}}
+ function exec(s){tick(s.line);switch(s.k){
+  case'nop':return;case'html':out+=s.v;return;
+  case'echo':s.a.forEach(x=>{const v=toStr(ev(x),s.line);out+=v});return;
+  case'expr':ev(s.e);return;
+  case'blk':execAll(s.b);return;
+  case'if':if(truthy(ev(s.c)))exec(s.th);else if(s.el)exec(s.el);return;
+  case'while':while(truthy(ev(s.c))){tick(s.line);if(loopBody(s.b)==='break')break}return;
+  case'do':do{tick(s.line);if(loopBody(s.b)==='break')break}while(truthy(ev(s.c)));return;
+  case'for':for(s.i1.forEach(ev);!s.c.length||truthy(s.c.map(ev).pop());s.i3.forEach(ev)){tick(s.line);if(loopBody(s.b)==='break')break}return;
+  case'foreach':{const a=ev(s.a);if(!(a instanceof PArr)){warn('foreach() argument must be of type array|object, '+B.gettype(a).replace('integer','int').replace('double','float').replace('NULL','null')+' given',s.line);return}
+   for(const[k,v]of[...a.clone().m]){tick(s.line);if(s.kv)ref(s.kv).set(k);ref(s.v).set(cp(v));if(loopBody(s.b)==='break')break}return}
+  case'switch':{const v=ev(s.s);let i=s.cs.findIndex(c=>c.e&&loose(v,ev(c.e)));if(i<0)i=s.cs.findIndex(c=>!c.e);if(i<0)return;
+   try{for(;i<s.cs.length;i++)execAll(s.cs[i].b)}catch(x){if(x instanceof Brk){if(x.n>1)throw new Brk(x.n-1);return}if(x instanceof Cnt){if(x.n>1)throw new Cnt(x.n-1);return}throw x}return}
+  case'break':throw new Brk(s.lv);case'continue':throw new Cnt(s.lv);
+  case'ret':if(!curF)throw new Ret(s.e?ev(s.e):null);throw new Ret(s.e?ev(s.e):null);
+  case'func':if(!funcs.has(s.name.toLowerCase()))funcs.set(s.name.toLowerCase(),s);return;
+  case'static':{if(!curF)return;s.vs.forEach(v=>{const key=curF.f.name.toLowerCase()+'$'+v.n;if(!statics.has(key))statics.set(key,{v:v.e?ev(v.e):null});const box=statics.get(key);
+    Object.defineProperty(curF.vars,v.n,{get:()=>box.v,set:x=>{box.v=x},enumerable:true,configurable:true})});return}
+  case'global':{if(!curF)return;s.vs.forEach(n=>Object.defineProperty(curF.vars,n,{get:()=>G[n],set:x=>{G[n]=x},enumerable:true,configurable:true}));return}}}
+ try{const prog=parse(lex(src));const walk=l=>{hoist(l.filter(x=>x.k==='func'))};walk(prog);
+  try{execAll(prog)}catch(x){if(x instanceof Ret){}else if(x instanceof Brk||x instanceof Cnt)throw new PErr('Fatal',"'break' not in the 'loop' or 'switch' context",0);else throw x}
+  return{out,ok:true}}
+ catch(x){if(x instanceof PErr){const head=x.kind==='Parse'?'Parse error':'Fatal error';out+=`<br />\n<b>${head}</b>:  ${x.message} in <b>${file}</b>`+(x.line?` on line <b>${x.line}</b>`:'')+'<br />\n';return{out,ok:false,err:x}}
+  out+=`<br />\n<b>Fatal error</b>:  ${String(x&&x.message||x)}<br />\n`;return{out,ok:false,err:x}}}
+return{run,fmtNum}})();</script></head>
 <body>
 <header class="top"><a href="index.html">‹ Home</a><h1>Question Paper Generator</h1></header>
 <div class="ui">
   <div class="card">
     <p class="intro">Make a revision question paper from the textbook book-back questions. Every press of <b>New Paper</b> gives a different paper.</p>
-    <section class="stp"><h2><span class="sn">1</span>Paper Details</h2>
+    <section class="stp"><h2><span class="sn">1</span>Paper Details</h2> 
       <div class="menu"><label>Class<select id="mCls"><option value="12">Class 12</option><option value="11">Class 11</option></select></label><label>Subject<select id="mSubj"><option value="CS">Computer Science</option><option value="CA">Computer Applications</option></select></label></div>
+      <details class="ls" id="lsBox"><summary id="lsSum">📚 Lessons: All lessons</summary>
+        <div class="lbtns"><button type="button" id="lAll">Select All</button><button type="button" id="lNone">Clear All</button></div>
+        <div class="lgrid" id="lGrid"></div>
+      </details>
       <div class="row"><span class="lab">Medium</span><div class="seg" id="sMed"><button data-v="EM">English</button><button data-v="TM">Tamil</button><button data-v="BI">Tamil + English</button></div></div>
       <div class="row"><span class="lab">Exam Title <small>(optional)</small></span><input type="text" id="eTitle" class="tin" maxlength="80" placeholder="e.g. Revision Test – 1"></div>
-    </section>
+     </section>
     <section class="stp"><h2><span class="sn">2</span>Questions</h2>
       <div class="row"><div class="seg" id="sMode"><button data-v="std">Public Exam (70 Marks)</button><button data-v="cust">Customise</button></div></div>
       <div class="cust" id="custBox">
@@ -281,10 +531,7 @@ body .acts.fitb .b4{grid-column:auto}</style></head>
         </div>
         <div class="ctot" id="cSum" hidden></div>
       </div>
-      <details class="ls" id="lsBox"><summary id="lsSum">Lessons: All</summary>
-        <div class="lbtns"><button type="button" id="lAll">Select All</button><button type="button" id="lNone">Clear All</button></div>
-        <div class="lgrid" id="lGrid"></div>
-      </details>
+      
     </section>
     <section class="stp"><h2><span class="sn">3</span>Answer Key</h2>
       <div class="row"><div class="seg fitb" id="sKey"><button data-v="full">Precise Key</button><button data-v="det">Detailed Key</button></div></div>
@@ -625,7 +872,7 @@ function lessonsUI(){
   for(var k in L){h+='<label><input type="checkbox" value="'+k+'"'+(on.indexOf(+k)>=0?' checked':'')+'><span>'+L[k][0]+'</span></label>';}
   g.innerHTML=h;sumUI();
 }
-function sumUI(){var on=lessonsOn(),all=Object.keys(D[DK()].lessons).length;document.getElementById('lsSum').textContent='Lessons: '+(on.length===all?'All':on.length+' of '+all);}
+function sumUI(){var on=lessonsOn(),all=Object.keys(D[DK()].lessons).length;document.getElementById('lsSum').textContent='📚 Lessons: '+(on.length===all?'All lessons':on.length+' of '+all+' lessons');}
 function readLessons(){var v=[];[].forEach.call(document.querySelectorAll('#lGrid input'),function(c){if(c.checked)v.push(+c.value);});st.les[DK()]=v;sumUI();save();}
 document.getElementById('lGrid').addEventListener('change',function(){readLessons();render();});
 document.getElementById('lAll').onclick=function(){[].forEach.call(document.querySelectorAll('#lGrid input'),function(c){c.checked=true;});readLessons();render();};
@@ -896,7 +1143,7 @@ function split(text){
     if(m&&(!cur||+m[1]>cur.no&&+m[1]-cur.no<=3||+m[1]===1)){cur={no:+m[1],sub:'',txt:m[2],part:part};qs.push(cur);return;}
     var o=t.match(/^\(?\s*(?:OR|அல்லது)\s*\)?$/i);
     if(o&&cur){cur.sub=cur.sub||'a';cur={no:cur.no,sub:'b',txt:'',part:cur.part};qs.push(cur);return;}
-    if(cur)cur.txt+='\n'+t;});
+    if(cur)cur.txt+='\n'+L.replace(/\s+$/,'');});
   return qs;}
 function ansHtml(it,med){
   var ta=med==='TM';
@@ -905,6 +1152,22 @@ function ansHtml(it,med){
   return (ta?(it.kt||it.ka):(it.ka||it.kt))||'';}
 function lessonName(k,l,med){var x=(D[k].lessons||{})[String(l)];if(!x)return 'Lesson '+l;return med==='TM'?x[1]:x[0];}
 function qText(it,med){return med==='TM'?(it.t||it.e):(it.e||it.t);}
+function akCode(t){var ls=t.split('\n');if(!/output|வெளியீ/i.test(ls.slice(0,2).join(' ')))return null;if(/\(\s*(?:a|அ)\s*\)/.test(t))return null;
+ var re=/[=;$(){}\[\]]|:\s*$|^\s*(?:print|echo|for|while|if|elif|else|def|class|import|return|<\?php|\?>)\b/;
+ var st=-1;for(var i=1;i<ls.length;i++){if(re.test(ls[i])){st=i;break;}}
+ var code;if(st<0){var m=ls[0].match(/(<\?php[\s\S]*|\b(?:print|for|while|import|def|class)\b[\s\S]*|\b[A-Za-z_]\w*\s*=[\s\S]*)$/);if(!m)return null;code=m[1];}else code=ls.slice(st).join('\n');
+ code=code.replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+$/,'');if(code.length<6)return null;
+ var php=/<\?php|\$[A-Za-z_]|\becho\b/.test(code);if(!php)code=akPyFix(code);return {lang:php?'php':'py',code:code};}
+function akSame(cd,it){var B=grams(cd.code),T=grams([it.e,it.t,it.ka,it.kt].join(' '));return cont(B,T)>=0.7;}
+function akPyFix(c){var ls=c.split('\n');if(ls.some(function(l){return /^\s+\S/.test(l)}))return c;if(!ls.some(function(l){return /:\s*$/.test(l)}))return c;
+ var lv=0,out=[];ls.forEach(function(l){var t=l.trim();if(/^(else|elif|except|finally)\b/.test(t))lv=Math.max(0,lv-1);out.push(new Array(lv*4+1).join(' ')+t);if(/:\s*$/.test(t))lv++;});return out.join('\n');}
+function akRunHtml(cd,first,med){var ta=med==='TM';return '<span class="tag run">'+(ta?'நிரலை இயக்கிய வெளியீடு':'Output by running the program')+'</span><div class="qt">'+esc(first)+'</div><div class="akrun" data-l="'+cd.lang+'"><textarea class="akcode" spellcheck="false" autocapitalize="off">'+esc(cd.code)+'</textarea><button type="button" class="akgo">▶ '+(ta?'இயக்கு':'Run')+(cd.lang==='php'?' (PHP)':' (Python)')+'</button><pre class="akout"></pre><small class="akn">'+(ta?'⚠ ஒருமுறை சரிபார்க்கவும்: குறிமுறை வினாத்தாளில் உள்ளபடியே (இடைவெளி, உள்தள்ளல்) இருக்கிறதா எனச் சரிபார்க்கவும். தேவைப்பட்டால் திருத்தி மீண்டும் இயக்கவும்.':'⚠ Check it once: the code must be exactly as in the question paper (spacing, indentation). Edit and run again if needed.')+'</small></div>';}
+var PYO=null;function loadPy(){if(PYO)return PYO;var CDN='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';PYO=new Promise(function(res,rej){var s=document.createElement('script');s.src=CDN+'pyodide.js';s.onload=function(){loadPyodide({indexURL:CDN}).then(res,rej);};s.onerror=function(){rej(new Error('net'));};document.head.appendChild(s);});PYO.catch(function(){PYO=null;});return PYO;}
+function akRun(box){var lang=box.getAttribute('data-l'),code=box.querySelector('.akcode').value,o=box.querySelector('.akout');
+ if(lang==='php'){var r;try{r=MiniPHP.run(code,{file:'program.php'}).out;}catch(e){r='Error: '+e.message;}o.textContent=r.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim()||'(no output)';return;}
+ o.textContent='⏳ Loading Python…';loadPy().then(function(py){var out='';py.setStdout({batched:function(t){out+=t+'\n';}});py.setStderr({batched:function(t){out+=t+'\n';}});try{py.runPython(code);}catch(e){var m=String(e.message||e).trim().split('\n');out+=m[m.length-1];}o.textContent=out.trim()||'(no output)';}).catch(function(){o.textContent='Python needs internet. Connect and tap Run again.';});}
+function akRunAll(){[].forEach.call(document.querySelectorAll('#akRes .akrun'),akRun);}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.akgo');if(b)akRun(b.closest('.akrun'));});
 function run(text,ocr){var TH=ocr?0.68:0.8;
   var med=(window.vvSt&&window.vvSt().med)||'EM',idx=build(),qs=split(text);
   if(!qs.length){qs=[{no:1,sub:'',txt:text,part:0}];}
@@ -915,15 +1178,16 @@ function run(text,ocr){var TH=ocr?0.68:0.8;
   var cnt={};res.forEach(function(x){if(x.best&&x.best.s>=TH)cnt[x.best.r.k]=(cnt[x.best.r.k]||0)+1;});
   var subj=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];var stv=window.vvSt&&window.vvSt();if(!subj&&stv)subj=(stv.cls==='11'?'11':'')+stv.subj;
   if(subj)res.forEach(function(x){if(x.best&&x.best.r.k!==subj){var A=grams(x.q.txt),b2=null;idx.forEach(function(r){if(r.k!==subj)return;var s=Math.max(cont(r.ge,A),cont(r.gt,A));if(x.mk&&r.it.m===x.mk)s+=0.04;if(!b2||s>b2.s)b2={s:s,r:r};});if(b2&&b2.s>=x.best.s-0.05)x.best=b2;}});
-  var ok=0,hi=0,no=0,html='';
+  var ok=0,hi=0,no=0,ru=0,html='';
   res.forEach(function(x){var q=x.q,b=x.best,lab=q.no+(q.sub?' ('+q.sub+')':''),first=q.txt.split('\n')[0].slice(0,140);
     html+='<div class="akq"><span class="qn">Q '+lab+'.</span>';
-    if(b&&b.s>=TH){ok++;var it=b.r.it;html+='<span class="tag ok">'+(med==='TM'?'பாடநூல் விடை':'Book answer')+'</span><div class="qt">'+qText(it,med)+'</div><div class="an">'+ansHtml(it,med)+'</div>';}
+    x.cd=akCode(q.txt);if(b&&b.s>=TH&&(!x.cd||akSame(x.cd,b.r.it))){ok++;var it=b.r.it;html+='<span class="tag ok">'+(med==='TM'?'பாடநூல் விடை':'Book answer')+'</span><div class="qt">'+qText(it,med)+'</div><div class="an">'+ansHtml(it,med)+'</div>';}
+    else if(x.cd){ru++;html+=akRunHtml(x.cd,first,med);}
     else if((x.h=hintFor(q.txt,subj,x.mk))&&x.h.s>=0.34&&x.h.top>=2){hi++;b=x.h;var it2=b.r.it;html+='<span class="tag hint">'+(med==='TM'?'குறிப்பு':'Hint')+'</span><div class="qt">'+esc(first)+'</div><div class="hintbox"><b>'+(med==='TM'?'படிக்க வேண்டிய பாடம்: ':'Study: ')+'</b>'+esc(lessonName(b.r.k,it2.l,med))+'<br><b>'+(med==='TM'?'நெருக்கமான பாடநூல் வினா: ':'Closest book question: ')+'</b>'+qText(it2,med)+'<div class="an">'+ansHtml(it2,med)+'</div></div>';}
     else{no++;html+='<span class="tag no">'+(med==='TM'?'கிடைக்கவில்லை':'Not found')+'</span><div class="qt">'+esc(first)+'</div><div class="hintbox">'+(false?'':(med==='TM'?'பாடநூலில் இதைப் போன்ற வினா இல்லை.':'No similar question in the textbook.'))+'</div>';}
     html+='</div>';});
-  var sum='<div class="aksum"><b>'+(subj?NAME[subj]:'Subject not found')+'</b><br>'+res.length+' questions · '+ok+' book answers · '+hi+' hints · '+no+' not found<br><small>Hints are only a guide. Check with the textbook.</small></div>';
-  $('akRes').innerHTML=sum+html;$('akOv').classList.add('on');scrollTo(0,0);$('akOv').scrollTop=0;}
+  var sum='<div class="aksum"><b>'+(subj?NAME[subj]:'Subject not found')+'</b><br>'+res.length+' questions · '+ok+' book answers · '+hi+' hints · '+(ru?ru+' run · ':'')+no+' not found</div>';
+  html+='<div class="akend">'+(med==='TM'?'⚠ விடைகளை ஒருமுறை பாடநூலுடன் சரிபார்க்கவும். குறிப்புகள் வழிகாட்டல் மட்டுமே.':'⚠ Check the answers once with the textbook. Hints are only a guide.')+'</div>';$('akRes').innerHTML=sum+html;akRunAll();$('akOv').classList.add('on');scrollTo(0,0);$('akOv').scrollTop=0;}
 var PDFJS=null;
 function loadPdf(){if(PDFJS)return Promise.resolve(PDFJS);var base='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/';
   return import(base+'pdf.min.mjs').then(function(m){m.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';PDFJS=m;return m;});}
@@ -958,7 +1222,7 @@ $('akPr').onclick=function(){document.body.classList.add('akp');setTimeout(funct
 window.vvAK=run;
 })();</script>
 
-<script id="clrjs">(function(){var b=document.getElementById('bClr');if(!b)return;b.onclick=function(){try{localStorage.removeItem('vv_qpg_v1');}catch(e){}location.href=location.pathname;};})();</script><div id="pvbar"><span>Print Preview</span><button class="p" type="button" id="pvP">🖨 Print / PDF</button><button class="c" type="button" id="pvC">✕ Close</button></div>
+<script id="clrjs">(function(){var b=document.getElementById('bClr');if(!b)return;b.onclick=function(){try{localStorage.removeItem('vv_qpg_v1');sessionStorage.setItem('vv_qpg_blank','1');}catch(e){}location.href=location.pathname;};var bl=null;try{bl=sessionStorage.getItem('vv_qpg_blank');sessionStorage.removeItem('vv_qpg_blank');}catch(e){}if(bl){var P=document.getElementById('paper');if(P)P.innerHTML='<div style="text-align:center;color:#9a3412;padding:40px 10px;font:600 15px Poppins,sans-serif">Choose the options above and tap <b>↻ New Paper</b> to make a question paper.</div>';}})();</script><div id="pvbar"><span>Print Preview</span><button class="p" type="button" id="pvP">🖨 Print / PDF</button><button class="c" type="button" id="pvC">✕ Close</button></div>
 <script id="pvjs">(function(){var b=document.getElementById('bPrev');if(!b)return;var sh=document.querySelector('.sheet'),y=0;
 function fit(){if(!document.body.classList.contains('pvw'))return;sh.style.zoom='';var w=sh.getBoundingClientRect().width,z=Math.min(1,(window.innerWidth-12)/w);sh.style.zoom=z;}
 b.onclick=function(){y=window.scrollY;document.body.classList.add('pvw');fit();window.scrollTo(0,0);};
