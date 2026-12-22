@@ -753,19 +753,6 @@ function rec(){if(!vw||!vw.classList.contains("on"))return;var t=(vt&&vt.textCon
 if(vw&&window.MutationObserver){var mo=function(){setTimeout(rec,60)};new MutationObserver(mo).observe(vw,{attributes:true,attributeFilter:["class"]});if(vt)new MutationObserver(mo).observe(vt,{childList:true,characterData:true,subtree:true})}
 var o=null;try{o=JSON.parse(sessionStorage.getItem("vv_open")||"null");sessionStorage.removeItem("vv_open")}catch(e){}
 if(o&&o.p===P&&(o.f||o.h)){var go=function(){if(o.f){lastF=o.f;var a=document.querySelector('a[data-f="'+o.f+'"]');if(a)a.click()}else if(o.h){if(location.hash===o.h)dispatchEvent(new HashChangeEvent("hashchange"));else location.hash=o.h}};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)})}
-})();</script><script id="vvquizcard">(function(){var P=(location.pathname.split("/").pop()||"").replace(/\.html$/,""),m=/^(1[12])(CS|CA)_(TAMIL|ENGLISH)/.exec(P);if(!m)return;
-var en=m[3]=="ENGLISH",url="quiz.html?c="+m[1]+"&s="+m[2]+"&m="+(en?"EM":"TM");
-var T=en?{k:"Quiz",h:"1 Mark Quiz",d:"Choose the lessons and answer the book back 1 mark questions against the clock. See your score and the correct answers at once.",c:["🎯 1 Mark","⏱ Timer","🏆 Score"],b:"▶ START"}
-:{k:"வினாடி வினா",h:"1 மதிப்பெண் வினாடி வினா",d:"பாடங்களைத் தேர்ந்தெடுத்து, புத்தக 1 மதிப்பெண் வினாக்களுக்கு நேரத்திற்குள் விடையளிக்கலாம். மதிப்பெண்ணும் சரியான விடையும் உடனே தெரியும்.",c:["🎯 1 மதிப்பெண்","⏱ நேரம்","🏆 மதிப்பெண்"],b:"▶ START"};
-var ART='<svg viewBox="0 0 80 70"><circle cx="40" cy="35" r="27" fill="#fff" stroke="#7c3aed" stroke-width="3"/><path d="M31 28a9 9 0 1 1 12 8.5c-2 .9-3 2.4-3 4.5" stroke="#7c3aed" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="40" cy="50" r="3.2" fill="#7c3aed"/><path d="M58 14l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#facc15"><animateTransform attributeName="transform" type="rotate" values="0 58 24;20 58 24;0 58 24" dur="1.6s" repeatCount="indefinite"/></path></svg>';
-function add(){var as=document.querySelectorAll('.view.on .grid a.op');var g=null;for(var i=0;i<as.length;i++){var a=as[i],x=(a.getAttribute("data-f")||"")+(a.getAttribute("href")||"");if(/Notes|NOTES|#CAN$/.test(x)){g=a.closest(".grid");break}}
- if(!g||g.querySelector(".vvquiz"))return;
- var c=document.createElement("div");c.className="card vvquiz";c.style.setProperty("--c","#7c3aed");
- c.innerHTML='<div class="ctop"><div class="art">'+ART+'</div><div><span class="k"></span><h3></h3></div></div><p class="d"></p><div class="chips"></div><div class="acts"><a class="op" href="'+url+'"></a></div>';
- c.querySelector(".k").textContent=T.k;c.querySelector("h3").textContent=T.h;c.querySelector(".d").textContent=T.d;c.querySelector(".op").textContent=T.b;
- T.c.forEach(function(t){var s=document.createElement("span");s.textContent=t;c.querySelector(".chips").appendChild(s)});
- g.appendChild(c)}
-var n=0,iv=setInterval(function(){add();if(++n>12)clearInterval(iv)},250);addEventListener("hashchange",function(){setTimeout(add,120);setTimeout(add,500)});addEventListener("popstate",function(){setTimeout(add,120)});
 })();</script><div id="vvSh" role="dialog" aria-label="Settings"><div class="bx">
 <h3>அமைப்புகள் • Settings<button type="button" data-x aria-label="Close">✕</button></h3>
 <div class="rw"><span>🌙 இரவு முறை<small>Dark mode</small></span><button type="button" class="tg" id="vvDk" aria-label="Dark mode"></button></div>
