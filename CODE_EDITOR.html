@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ea580c">
+<title>Code Editor – VIDHYAVERSE</title>
+<link rel="canonical" href="https://vidhyaverse.org/CODE_EDITOR.html">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Poppins,'Noto Sans Tamil',sans-serif;background:#fff7ed;color:#1f2937;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#f97316,#ea580c 55%,#db2777);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 10px 8px 4px;display:flex;align-items:center;gap:4px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(234,88,12,.35)}
+.bk{background:none;border:0;color:#fff;font-size:26px;line-height:1;width:44px;height:40px;cursor:pointer;border-radius:12px}
+.bk:active{background:rgba(255,255,255,.2)}
+.ht{flex:1;min-width:0}
+.ht b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.ht small{display:block;font-size:11.5px;opacity:.92;font-family:'Noto Sans Tamil',sans-serif}
+.win{display:flex;flex-direction:column;gap:8px}
+.wbar{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#fb923c,#ea580c);border-radius:14px 14px 0 0;padding:5px 6px 5px 6px;margin-bottom:-8px}
+.wbar+.ed{border-radius:0 0 14px 14px;border-top:0}
+.wn{flex:1;min-width:0;color:#fff;font:600 12.5px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.wc{display:flex;gap:4px}
+.wc button{width:32px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.2);color:#fff;font:700 14px Poppins,sans-serif;cursor:pointer;line-height:1}
+.wc button:active{background:rgba(255,255,255,.38)}
+.wc button.x:active{background:#dc2626}
+.win.min .ed,.win.min .inp{display:none!important}
+.win.max{position:fixed;inset:0;z-index:50;background:#fff7ed;padding:calc(8px + env(safe-area-inset-top)) 8px 10px}
+.win.max .ed{flex:1;height:auto}
+.mb{display:flex;gap:3px}
+.fml.fmt{min-width:230px;padding:6px 0}
+.fml.fmt label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;font:500 13.5px Poppins,sans-serif;color:#1f2937;border-bottom:1px solid #fde4cf}
+.fml.fmt select{font:13px Poppins,sans-serif;padding:4px;border:1.5px solid #fdba74;border-radius:8px;max-width:130px}
+.fml.fmt input[type=color]{width:44px;height:28px;border:1.5px solid #fdba74;border-radius:8px;padding:0;background:#fff}
+.sz{display:flex;align-items:center;gap:6px}.sz b{min-width:22px;text-align:center}
+.fml .sz button{width:auto;border:1.5px solid #fdba74;border-radius:8px;padding:3px 9px;font-weight:700;color:#c2410c}
+@media(max-width:430px){.wn{display:none}.mb{flex:1}}
+.ov{display:none;position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:60;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sh{background:#fff7ed;width:100%;max-width:720px;max-height:86vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:760px){.ov{align-items:center}.sh{border-radius:18px}}
+.shh{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f97316,#ea580c 55%,#db2777);color:#fff;padding:10px 10px 10px 14px}
+.shh b{flex:1;font-size:15.5px}
+.shh button{background:rgba(255,255,255,.2);border:0;color:#fff;width:34px;height:32px;border-radius:9px;font-size:16px;cursor:pointer}
+.shb{overflow:auto;padding:10px 12px 16px;display:grid;gap:10px}
+.card{background:#fff;border:1.5px solid #fed7aa;border-radius:14px;padding:10px 12px}
+.card h4{margin:0 0 6px;font-size:14px;color:#9a3412;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h4 button{font:600 12px Poppins,sans-serif;background:#ea580c;color:#fff;border:0;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.card pre{margin:0;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:#1f2937;background:#fffaf5;border-radius:8px;padding:8px}
+.shb p{margin:0;font-size:13.5px;line-height:1.6}
+.lk{display:flex;gap:8px;flex-wrap:wrap}.lk a{background:#fff;border:1.5px solid #fb923c;color:#c2410c;border-radius:12px;padding:9px 14px;font-weight:600;font-size:13.5px;text-decoration:none}
+.hint{display:none;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:14px;overflow:hidden}
+.hint.on{display:block}
+.hb{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:8px 12px;font:500 13px Poppins,'Noto Sans Tamil',sans-serif;color:#92400e;text-align:left;cursor:pointer}
+.hb b{font-weight:700}.hb em{margin-left:auto;font-style:normal;font-weight:700}
+.hc{display:none;padding:0 12px 10px}.hint.open .hc{display:block}
+.ht2{display:inline-block;vertical-align:top;margin:0 12px 8px 0}.ht2>b{display:block;font-size:13px;color:#9a3412;margin-bottom:3px}
+.ht2 table{border-collapse:collapse;font-size:12px}.ht2 th,.ht2 td{border:1px solid #fcd34d;padding:3px 8px;text-align:left}.ht2 th{background:#fef3c7}.ht2 td{background:#fff}
+.hc p{margin:4px 0 6px;font-size:12.5px;color:#78350f}.hc p.hn{color:#92400e;font-size:12px;margin-top:8px}
+.hq{display:flex;flex-wrap:wrap;gap:6px}.hq button{font:12px ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1.5px solid #fbbf24;color:#92400e;border-radius:9px;padding:5px 8px;cursor:pointer;text-align:left}
+.hq button:active{background:#fde68a}
+.cw{position:relative;flex:1;min-width:0;overflow:hidden}
+.cw .hl,.cw textarea{position:absolute;top:0;left:0;right:0;bottom:0;margin:0;border:0;padding:10px;font:13.5px/1.55 ui-monospace,Menlo,Consolas,'Courier New',monospace;white-space:pre;tab-size:4;letter-spacing:0;word-spacing:0}
+.cw .hl{pointer-events:none;overflow:hidden;color:#111827}
+.cw textarea{color:transparent;background:transparent;caret-color:#111827;overflow:auto;-webkit-text-fill-color:transparent}
+.cw textarea::selection{background:rgba(59,130,246,.3);-webkit-text-fill-color:transparent}
+.hl.mono span{color:inherit!important;font-weight:inherit!important;font-style:inherit!important}
+/* Python IDLE */
+.th-py .wbar{background:linear-gradient(135deg,#3776ab,#2b5b84)}.th-py .wbar{box-shadow:inset 0 -3px 0 #ffd43b}
+.th-py .hl .k{color:#ff7700}.th-py .hl .s{color:#00aa00}.th-py .hl .c{color:#dd0000}.th-py .hl .b{color:#900090}.th-py .hl .f{color:#0000ff}.th-py .hl .n{color:#111}
+/* PHP */
+.th-php .wbar{background:linear-gradient(135deg,#8892bf,#4f5b93)}
+.th-php .hl{color:#000}.th-php .hl .v{color:#0000bb}.th-php .hl .k{color:#007700}.th-php .hl .s{color:#dd0000}.th-php .hl .c{color:#ff8000}.th-php .hl .j{color:#0000bb;font-weight:700}.th-php .hl .t{color:#0000ff}.th-php .hl .a{color:#e50000}.th-php .hl .q{color:#a31515}.th-php .hl .n{color:#0000bb}.th-php .hl .b{color:#0000bb}.th-php .hl .f{color:#0000bb}
+/* SQL - MySQL */
+.th-sql .wbar{background:linear-gradient(135deg,#00758f,#015a6e);box-shadow:inset 0 -3px 0 #f29111}
+.th-sql .hl .k{color:#0000ff;font-weight:700}.th-sql .hl .s{color:#008000}.th-sql .hl .n{color:#c2410c}.th-sql .hl .c{color:#808080;font-style:italic}.th-sql .hl .b{color:#a000a0}
+/* HTML / JSP - VS Code light */
+.th-html .wbar{background:linear-gradient(135deg,#f06529,#e34c26)}
+.th-jsp .wbar{background:linear-gradient(135deg,#9b1c1c,#5c0f0f)}
+.th-html .hl .t,.th-jsp .hl .t{color:#0000ff}.th-html .hl .a,.th-jsp .hl .a{color:#e50000}.th-html .hl .q,.th-jsp .hl .q{color:#a31515}.th-html .hl .c,.th-jsp .hl .c{color:#008000}.th-html .hl .d,.th-jsp .hl .d{color:#800000}
+.th-jsp .hl .j{color:#7c3aed;font-weight:700}.th-jsp .hl .k{color:#7f0055;font-weight:700}.th-jsp .hl .s{color:#2a00ff}.th-jsp .hl .n{color:#098658}.th-jsp .hl .b{color:#7c3aed}.th-jsp .hl .f{color:#795e26}
+/* JavaScript */
+.th-js .wbar{background:linear-gradient(135deg,#f7df1e,#e6c800)}.th-js .wbar .fmb{color:#323330;border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.35)}.th-js .wbar .wn{color:#323330}.th-js .wbar .wc button{color:#323330;background:rgba(255,255,255,.4)}
+.th-js .hl .k{color:#0000ff}.th-js .hl .s{color:#a31515}.th-js .hl .c{color:#008000}.th-js .hl .n{color:#098658}.th-js .hl .b{color:#795e26}.th-js .hl .f{color:#795e26}
+/* C++ - Dev-C++ */
+.th-cpp .wbar{background:linear-gradient(135deg,#4a76a8,#2c4f7c)}
+.th-cpp .ed{background:#fff}.th-cpp .gut{background:#f0f0f0;color:#808080;border-right-color:#d4d4d4}
+.th-cpp .hl{color:#000}
+.th-cpp .hl .k{color:#000;font-weight:700}.th-cpp .hl .s{color:#0000ff}.th-cpp .hl .c{color:#0078d7;font-style:italic}.th-cpp .hl .p{color:#008000}.th-cpp .hl .n{color:#800080}.th-cpp .hl .b{color:#000}.th-cpp .hl .f{color:#000}.th-cpp .hl .o{color:#ff0000}
+.out.con{background:#0c0c0c;border-color:#333}.out.con pre{color:#cccccc}.out.con pre.msg{color:#9ca3af}.out.con pre.err{color:#ff6b6b}
+.wrong{margin:10px 12px;font-size:13.5px;line-height:1.6}.wrong b{color:#9a3412}.wrong .wb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wrong .wb button{font:600 13px Poppins,sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;border:1.5px solid #fb923c;background:#fff;color:#c2410c}.wrong .wb button.go{background:#ea580c;border-color:#ea580c;color:#fff}
+.fm{position:relative}
+.fmb{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);color:#fff;font:600 12.5px Poppins,sans-serif;padding:4px 10px;border-radius:10px;cursor:pointer}
+.fmb:active{background:rgba(255,255,255,.32)}
+.fml{display:none;position:absolute;left:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);min-width:178px;overflow:hidden;z-index:30}
+.fml.on{display:block}
+.fml button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #fde4cf;padding:11px 14px;font:500 14px Poppins,sans-serif;color:#1f2937;text-align:left;cursor:pointer}
+.fml button:last-child{border-bottom:0}
+.fml button i{font-style:normal;width:20px;text-align:center}
+.fml button:active{background:#ffedd5}
+.tabs{display:flex;flex-shrink:0;gap:6px;overflow-x:auto;padding:10px 10px 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:1.5px solid #fdba74;background:#fff;color:#c2410c;font:600 13.5px Poppins,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:#ea580c;border-color:#ea580c;color:#fff;box-shadow:0 3px 8px rgba(234,88,12,.35)}
+main{flex:1 0 auto;display:flex;flex-direction:column;padding:6px 10px 14px;gap:8px;max-width:1100px;width:100%;margin:0 auto}
+.lab{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#9a3412;font-weight:600;padding:0 2px}
+.lab span{font-weight:500;color:#78716c}
+.ed{display:flex;background:#fff;border:1.5px solid #fed7aa;border-radius:14px;overflow:hidden;height:46vh;min-height:220px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.gut{background:#fff7ed;color:#c2a48c;font:13.5px/1.55 ui-monospace,Menlo,Consolas,'Courier New',monospace;padding:10px 6px 10px 4px;text-align:right;min-width:34px;overflow:hidden;user-select:none;border-right:1px solid #fde4cf;white-space:pre}
+textarea{border:0;outline:0;resize:none}
+.ed{background:#fff}
+.inp{display:none}
+.inp.on{display:block}
+.inp textarea{width:100%;height:54px;border:1.5px solid #fed7aa;border-radius:12px;white-space:pre-wrap;padding:8px 10px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{font:600 14px Poppins,sans-serif;border-radius:12px;padding:10px 18px;cursor:pointer}
+.run{background:#ea580c;color:#fff;border:0;box-shadow:0 3px 10px rgba(234,88,12,.35);flex:1 1 auto}
+.run:active{background:#c2410c}
+.run[disabled]{opacity:.6}
+.rst{background:#fff;color:#c2410c;border:1.5px solid #fb923c}
+.rst:active{background:#ffedd5}
+.out{background:#fff;border:1.5px solid #fed7aa;border-radius:14px;min-height:120px;overflow:auto;position:relative}
+.out pre{margin:0;padding:10px 12px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,'Courier New',monospace;white-space:pre-wrap;word-break:break-word}
+.out .err{color:#b91c1c}
+.out .ok{color:#15803d}
+.out .msg{color:#78716c;font-family:Poppins,'Noto Sans Tamil',sans-serif;font-size:13px}
+.out iframe{width:100%;border:0;min-height:220px;display:block;background:#fff}
+.out table{border-collapse:collapse;margin:10px 12px;font-size:13.5px}
+.out th,.out td{border:1px solid #fdba74;padding:5px 10px;text-align:left}
+.out th{background:#ffedd5;color:#9a3412}
+.out tr:nth-child(even) td{background:#fffaf5}
+.db{font-size:12px;color:#78716c;padding:0 2px}
+.db b{color:#9a3412}
+@media(min-width:900px){main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;column-gap:14px}.win{grid-column:1;grid-row:1 / span 3}.lab.l2{grid-column:2;grid-row:1}.out{grid-column:2;grid-row:2}.db{grid-column:2;grid-row:3}.ed{height:62vh}}
+@media print{.hint,header,.tabs,.btns,.inp,.gut,.db,.fml,.wbar{display:none!important}body{background:#fff}.ed{height:auto;border:0}textarea{display:none}#pcode{display:block!important}.out{border:0}main{display:block}}
+#pcode{display:none;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:0 0 12px}
+</style>
+</head>
+<body>
+<header>
+  <button class="bk" id="back" aria-label="Back">←</button>
+  <div class="ht"><b>Python Editor</b><small>நிரல் எழுதி இயக்கு</small></div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<div class="ov" id="ov"><div class="sh"><div class="shh"><b id="ovt"></b><button id="ovx" aria-label="Close">✕</button></div><div class="shb" id="ovb"></div></div></div>
+<main>
+  <div class="hint" id="hint"><button class="hb" id="hb"><span>💡</span><b>Hint:</b> 2 tables are ready – Student, Emp <em id="hbi">▾</em></button>
+    <div class="hc" id="hc">
+      <div class="ht2"><b>Student</b><table><tr><th>Column</th><th>Type</th></tr><tr><td>🔑 Admno</td><td>INTEGER (Primary key)</td></tr><tr><td>Name</td><td>VARCHAR(20)</td></tr><tr><td>Gender</td><td>CHAR(1)</td></tr><tr><td>Age</td><td>INTEGER</td></tr><tr><td>Place</td><td>VARCHAR(20)</td></tr></table></div>
+      <div class="ht2"><b>Emp</b><table><tr><th>Column</th><th>Type</th></tr><tr><td>🔑 Empno</td><td>INTEGER (Primary key)</td></tr><tr><td>Name</td><td>VARCHAR(20)</td></tr><tr><td>BasicPay</td><td>INTEGER</td></tr><tr><td>Allowance</td><td>INTEGER</td></tr><tr><td>Deduction</td><td>INTEGER</td></tr><tr><td>GrossPay</td><td>BasicPay + Allowance</td></tr><tr><td>NetPay</td><td>GrossPay − Deduction</td></tr></table></div>
+      <p>Primary key values cannot repeat. Tap a query to try it:</p>
+      <div class="hq"><button>SELECT * FROM Student;</button><button>SELECT * FROM Emp;</button><button>SELECT * FROM Student WHERE Age = 17;</button><button>SELECT Name, NetPay FROM Emp ORDER BY NetPay DESC;</button><button>SELECT Gender, COUNT(*) FROM Student GROUP BY Gender;</button><button>SELECT SUM(NetPay) AS Total FROM Emp;</button></div>
+      <p class="hn">End each command with ; &nbsp;•&nbsp; Text values in quotes: 'Arun' &nbsp;•&nbsp; Restore resets both tables.</p>
+    </div></div>
+  <div class="win" id="win"><div class="wbar">
+    <div class="mb" id="mb">
+      <div class="fm"><button class="fmb">File</button><div class="fml">
+        <button data-f="new"><i>📄</i>New</button>
+        <button data-f="dl"><i>⬇</i>Download</button>
+        <button data-f="pr"><i>🖨</i>Print</button>
+        <button data-f="cl"><i>✕</i>Close</button></div></div>
+      <div class="fm"><button class="fmb">Edit</button><div class="fml">
+        <button data-f="all"><i>▦</i>Select All</button>
+        <button data-f="copy"><i>⧉</i>Copy</button>
+        <button data-f="cut"><i>✂</i>Cut</button>
+        <button data-f="paste"><i>📋</i>Paste</button>
+        <button data-f="undo"><i>↶</i>Undo</button></div></div>
+      <div class="fm"><button class="fmb">Format</button><div class="fml fmt">
+        <label>Font<select id="ffont"><option value="ui-monospace,Menlo,Consolas,'Courier New',monospace">Code (default)</option><option value="'Courier New',Courier,monospace">Courier New</option><option value="Consolas,'Lucida Console',monospace">Consolas</option><option value="'Roboto Mono','Noto Sans Mono',monospace">Roboto Mono</option><option value="Poppins,'Noto Sans Tamil',sans-serif">Poppins</option></select></label>
+        <label>Size<span class="sz"><button data-f="sz-">A−</button><b id="fsz">14</b><button data-f="sz+">A+</button></span></label>
+        <label>Text colour<input type="color" id="ffg" value="#111827"></label>
+        <label>Background<input type="color" id="fbg" value="#ffffff"></label>
+        <button data-f="fmtreset"><i>↺</i>Reset to editor colours</button></div></div>
+      <div class="fm"><button class="fmb">Help</button><div class="fml">
+        <button data-f="syn"><i>📇</i>Quick syntax cards</button>
+        <button data-f="les"><i>📘</i>Lessons &amp; book-back</button>
+        <button data-f="keys"><i>⌨</i>How to use</button></div></div>
+    </div>
+    <span class="wn" id="fname"></span>
+    <span class="wc"><button id="wmin" title="Minimize" aria-label="Minimize">—</button><button id="wmax" title="Maximize" aria-label="Maximize">▢</button><button id="wcls" class="x" title="Close" aria-label="Close">✕</button></span>
+  </div>
+  <div class="ed"><div class="gut" id="gut">1</div><div class="cw"><pre class="hl" id="hl" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
+  <div class="inp" id="inpw"><div class="lab">Input (cin) <span>one value per line</span></div><textarea id="inp" spellcheck="false" autocapitalize="off"></textarea></div>
+  <div class="btns"><button class="run" id="run">▶ Run</button><button class="rst" id="rst">↺ Restore</button></div>
+  </div>
+  <pre id="pcode"></pre>
+  <div class="lab l2">Output <span>வெளியீடு</span></div>
+  <div class="out" id="out"><pre class="msg">Tap Run to see the output.</pre></div>
+  <div class="db" id="db"></div>
+</main>
+<script>
+(function(){
+var L={
+py:{n:'Python',ext:'py',btn:'▶ Run',code:'# Python program\nname = "VIDHYAVERSE"\nprint("Welcome to", name)\n\n# Multiplication table\nn = 5\nfor i in range(1, 6):\n    print(i, "x", n, "=", i * n)\n\n# Function\ndef area(r):\n    return 3.14 * r * r\n\nprint("Area of circle :", area(7))\n',blank:'# Write your Python code here\n'},
+php:{n:'PHP',ext:'php',btn:'▶ Run',code:'<?php\n$marks = array(85, 92, 78, 95, 88);\n$total = 0;\nforeach ($marks as $m) {\n    $total += $m;\n}\necho "Total = " . $total . "<br>";\n$avg = $total / count($marks);\necho "Average = " . $avg . "<br>";\nif ($avg >= 80) {\n    echo "Grade : A";\n} else {\n    echo "Grade : B";\n}\n?>\n',blank:'<?php\n\n?>\n'},
+sql:{n:'SQL',ext:'sql',btn:'▶ Run SQL',code:'SELECT * FROM Student;\nSELECT * FROM Emp;\n',blank:'SELECT * FROM Student;\n'},
+html:{n:'HTML',ext:'html',btn:'▶ Run',code:'<!DOCTYPE html>\n<html>\n<head>\n<title>My First Page</title>\n</head>\n<body>\n<h1>Welcome to HTML</h1>\n<p>This is a <b>paragraph</b>.</p>\n<ul>\n  <li>Computer Science</li>\n  <li>Computer Applications</li>\n</ul>\n</body>\n</html>\n',blank:'<!DOCTYPE html>\n<html>\n<head>\n<title></title>\n</head>\n<body>\n\n</body>\n</html>\n'},
+jsp:{n:'JSP',ext:'jsp',btn:'▶ Run',code:'<%@ page language="java" contentType="text/html" %>\n<html>\n<head><title>JSP Example</title></head>\n<body>\n<h2>Welcome to JSP</h2>\n<%\n    String name = "VIDHYAVERSE";\n    int n = 5;\n%>\n<p>Hello <b><%= name %></b></p>\n<h3>Table of <%= n %></h3>\n<%\n    for (int i = 1; i <= 5; i++) {\n        out.println(i + " x " + n + " = " + (i * n) + "<br>");\n    }\n%>\n<p>Today is <%= new java.util.Date() %></p>\n</body>\n</html>\n',blank:'<%@ page language="java" contentType="text/html" %>\n<html>\n<body>\n\n</body>\n</html>\n'},
+js:{n:'JavaScript',ext:'js',btn:'▶ Run',code:'// JavaScript program\nvar n = 5, fact = 1;\nfor (var i = 1; i <= n; i++) {\n  fact = fact * i;\n}\ndocument.write("Factorial of " + n + " = " + fact + "<br>");\n\nvar a = [10, 20, 30];\nfor (var j = 0; j < a.length; j++) {\n  document.write("a[" + j + "] = " + a[j] + "<br>");\n}\n',blank:'// Write your JavaScript code here\n'},
+cpp:{n:'C++',ext:'cpp',btn:'⚙ Compile & Run',code:'#include <iostream>\nusing namespace std;\n\nint main()\n{\n    int n = 5, fact = 1;\n    for (int i = 1; i <= n; i++)\n        fact = fact * i;\n    cout << "Factorial of " << n << " = " << fact << endl;\n    return 0;\n}\n',blank:'#include <iostream>\nusing namespace std;\n\nint main()\n{\n\n    return 0;\n}\n'}
+};
+var ORDER=['py','php','sql','html','jsp','js','cpp'];
+var SQLINIT="CREATE TABLE Student (Admno INTEGER PRIMARY KEY, Name VARCHAR(20), Gender CHAR(1), Age INTEGER, Place VARCHAR(20));"+
+"INSERT INTO Student VALUES (101,'Arun','M',17,'Vellore');"+
+"INSERT INTO Student VALUES (102,'Bharathi','F',16,'Chennai');"+
+"INSERT INTO Student VALUES (103,'Kavin','M',17,'Madurai');"+
+"INSERT INTO Student VALUES (104,'Divya','F',17,'Tirupathur');"+
+"INSERT INTO Student VALUES (105,'Mani','M',16,'Salem');"+
+"CREATE TABLE Emp (Empno INTEGER PRIMARY KEY, Name VARCHAR(20), BasicPay INTEGER, Allowance INTEGER, Deduction INTEGER, GrossPay INTEGER, NetPay INTEGER);"+
+"INSERT INTO Emp VALUES (1001,'Ravi',25000,5000,2000,30000,28000);"+
+"INSERT INTO Emp VALUES (1002,'Lakshmi',30000,6000,2500,36000,33500);"+
+"INSERT INTO Emp VALUES (1003,'Kumar',22000,4000,1500,26000,24500);"+
+"INSERT INTO Emp VALUES (1004,'Meena',35000,7000,3000,42000,39000);"+
+"INSERT INTO Emp VALUES (1005,'Suresh',28000,5500,2200,33500,31300);";
+var $=function(i){return document.getElementById(i)};
+var code=$('code'),gut=$('gut'),out=$('out'),cur='py';
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+/* ---------- syntax colours ---------- */
+var hlEl=document.getElementById('hl');
+function H(c,t){return '<span class="'+c+'">'+esc(t)+'</span>'}
+var KW={
+py:'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield',
+pyb:'print input range len int float str list tuple dict set type abs max min sum sorted round open format enumerate zip map filter id chr ord isinstance super self',
+php:'if else elseif while do for foreach as switch case default break continue return function echo print array true false null and or new class global static include require isset empty unset list',
+sql:'select from where insert into values update set delete create table alter add drop modify column primary key foreign references not null unique default check and or in between like is order by group having asc desc distinct as count sum avg max min int integer varchar char decimal date join on inner left right union all show tables describe desc view index truncate rename to commit rollback',
+js:'var let const function return if else for while do switch case default break continue new this typeof true false null undefined in of try catch finally class',
+jsb:'document write writeln console log alert prompt confirm Math parseInt parseFloat Number String Array Date length getElementById innerHTML',
+java:'int long short byte double float char boolean String void public private static final new return if else for while do switch case default break continue true false null class this out println print request response session',
+cpp:'auto bool break case char class const continue default delete do double else enum false float for friend if inline int long namespace new private protected public return short signed sizeof static struct switch this true typedef union unsigned using virtual void while',
+cppb:'cout cin endl std main string getline'};
+var KS={};for(var k in KW){KS[k]={};KW[k].split(' ').forEach(function(w){KS[k][k==='sql'?w:w]=1})}
+function scan(s,lang){var o='',i=0,n=s.length,prevDef=false;
+  var kw=KS[lang]||{},bw=KS[lang+'b']||{};
+  while(i<n){var ch=s[i],rest=s.slice(i),m;
+    if(lang==='py'&&(m=rest.match(/^#[^\n]*/))){o+=H('c',m[0]);i+=m[0].length;continue}
+    if(lang==='sql'&&(m=rest.match(/^--[^\n]*/))){o+=H('c',m[0]);i+=m[0].length;continue}
+    if(lang!=='py'&&lang!=='sql'&&(m=rest.match(/^\/\/[^\n]*|^\/\*[\s\S]*?(\*\/|$)/))){o+=H('c',m[0]);i+=m[0].length;continue}
+    if(lang==='php'&&(m=rest.match(/^#[^\n]*/))){o+=H('c',m[0]);i+=m[0].length;continue}
+    if(lang==='cpp'&&(m=rest.match(/^#\s*\w+[^\n]*/))&&/(^|\n)\s*$/.test(s.slice(0,i))){o+=H('p',m[0]);i+=m[0].length;continue}
+    if(lang==='py'&&(m=rest.match(/^("""[\s\S]*?("""|$)|'\'\'[\s\S]*?('\'\'|$))/))){o+=H('s',m[0]);i+=m[0].length;continue}
+    if((m=rest.match(/^"(\\.|[^"\\\n])*("|$)|^'(\\.|[^'\\\n])*('|$)/))){o+=H('s',m[0]);i+=m[0].length;continue}
+    if(lang==='php'&&(m=rest.match(/^\$\w+/))){o+=H('v',m[0]);i+=m[0].length;continue}
+    if((m=rest.match(/^\d+(\.\d+)?/))&&!/\w/.test(s[i-1]||'')){o+=H('n',m[0]);i+=m[0].length;continue}
+    if((m=rest.match(/^[A-Za-z_]\w*/))){var w=m[0],lw=lang==='sql'?w.toLowerCase():w;
+      if(prevDef){o+=H('f',w);prevDef=false}
+      else if(kw[lw]||(lang==='php'&&kw[w.toLowerCase()])){o+=H('k',w);if(lang==='py'&&(w==='def'||w==='class'))prevDef=true}
+      else if(bw[w])o+=H('b',w);
+      else if(lang!=='py'&&/^\s*\(/.test(s.slice(i+w.length))&&lang!=='sql')o+=H('f',w);
+      else o+=esc(w);
+      i+=w.length;continue}
+    if(lang==='cpp'&&/[{}()\[\];,<>=+\-*\/%!&|^~?:.]/.test(ch)){o+=H('o',ch);i++;continue}
+    o+=esc(ch);i++}
+  return o}
+function hlTag(t){return t.replace(/^(<\/?)([\w:!-]*)([\s\S]*?)(\/?>)?$/,function(m,a,name,attrs,end){
+  var at=esc(attrs).replace(/([\w:-]+)(\s*=\s*)("[^"]*"?|'[^']*'?|[^\s"'>]+)?/g,function(x,an,eq,val){return '<span class="a">'+an+'</span>'+eq+(val?'<span class="q">'+val+'</span>':'')});
+  return '<span class="d">'+esc(a)+'</span><span class="t">'+esc(name)+'</span>'+at+(end?'<span class="d">'+esc(end)+'</span>':'')})}
+function html(s){var o='',re=/<!--[\s\S]*?(-->|$)|<[\/!]?[A-Za-z][^>]*>?/g,last=0,m;
+  while((m=re.exec(s))){o+=esc(s.slice(last,m.index));o+=m[0].indexOf('<'+'!--')===0?H('c',m[0]):hlTag(m[0]);last=re.lastIndex}
+  return o+esc(s.slice(last))}
+function mixed(s,open,close,inner){var o='',i=0;
+  while(i<s.length){var a=-1,al='';open.forEach(function(op){var x=s.indexOf(op,i);if(x>=0&&(a<0||x<a)){a=x;al=op}});
+    if(a<0){o+=html(s.slice(i));break}
+    o+=html(s.slice(i,a));var b=s.indexOf(close,a+al.length);var body=s.slice(a+al.length,b<0?s.length:b);
+    var lead=al;if(al==='<%'&&/^[=@!]/.test(body)){lead+=body[0];body=body.slice(1)}
+    o+=H('j',lead)+scan(body,inner)+(b<0?'':H('j',close));i=b<0?s.length:b+close.length}
+  return o}
+function colour(){var s=code.value,h;
+  if(cur==='html')h=html(s);else if(cur==='jsp')h=mixed(s,['<%'],'%>','java');else if(cur==='php')h=mixed(s,['<?php','<?='],'?>','php');
+  else if(cur==='js')h=scan(s,'js');else h=scan(s,cur);
+  hlEl.innerHTML=h+'\n ';hlEl.scrollTop=code.scrollTop;hlEl.scrollLeft=code.scrollLeft}
+code.addEventListener('scroll',function(){hlEl.scrollTop=code.scrollTop;hlEl.scrollLeft=code.scrollLeft});
+/* ---------- wrong-language check ---------- */
+function detect(s){
+  if(/<\?php|<\?=/.test(s))return 'php';
+  if(/<%[=@!]?[\s\S]*?%>/.test(s))return 'jsp';
+  if(/#include\s*<|\bcout\s*<<|\bcin\s*>>|\bint\s+main\s*\(/.test(s))return 'cpp';
+  if(/<!DOCTYPE|<html[\s>]|<body[\s>]|<\/?(p|h[1-6]|div|table|tr|td|ul|ol|li|b|i|br|img|a|form|input|title|head)\b[^>]*>/i.test(s))return 'html';
+  var t=s.replace(/--[^\n]*/g,'').trim();
+  if(/^(SELECT|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE|DROP\s+TABLE|DESC|DESCRIBE|SHOW\s+TABLES)\b/i.test(t)&&!/^\s*(def|print|for|if|import)\b/m.test(t))return 'sql';
+  if(/document\.write|console\.log|\balert\s*\(|\bvar\s+\w+\s*=|\blet\s+\w+\s*=|\bfunction\s+\w+\s*\([^)]*\)\s*\{/.test(s))return 'js';
+  if(/^\s*(def\s+\w+\s*\(|print\s*\(|import\s+\w+|from\s+\w+\s+import|elif\b|for\s+\w+\s+in\s+)/m.test(s)||/^\s*(if|while|for|else|elif)\b[^\n{;]*:\s*$/m.test(s))return 'py';
+  return null}
+function okFor(d,k){return !d||d===k||(d==='html'&&(k==='jsp'||k==='php'))||(d==='js'&&k==='html')||(d==='py'&&(k==='js'||k==='cpp'))||(d==='js'&&k==='cpp')}
+function wrongLang(){var d=detect(code.value);if(okFor(d,cur))return false;
+  out.innerHTML='<div class="wrong">⚠️ This looks like <b>'+L[d].n+'</b> code, but you are in the <b>'+L[cur].n+'</b> editor.<br>இது '+L[d].n+' நிரல் போல் உள்ளது. '+L[d].n+' பகுதியில் இயக்கவும்.<div class="wb"><button class="go" id="wgo">Open '+L[d].n+' editor &amp; run ›</button><button id="whr">Run here anyway</button></div></div>';
+  $('wgo').onclick=function(){var v=code.value;store('vvce_'+d,v);go(d);code.value=v;lines();colour();RUN[d]()};
+  $('whr').onclick=function(){RUN[cur]()};
+  return true}
+/* tabs */
+var tabs=$('tabs');
+ORDER.forEach(function(k){var b=document.createElement('button');b.textContent=L[k].n;b.dataset.k=k;b.onclick=function(){go(k)};tabs.appendChild(b)});
+function lines(){var n=code.value.split('\n').length,s='';for(var i=1;i<=n;i++)s+=i+'\n';gut.textContent=s;gut.scrollTop=code.scrollTop;colour()}
+code.addEventListener('input',function(){lines();store('vvce_'+cur,code.value)});
+code.addEventListener('scroll',function(){gut.scrollTop=code.scrollTop});
+code.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=code.selectionStart,t=code.selectionEnd,ind=(cur==='py'||cur==='cpp')?'    ':'  ';code.value=code.value.slice(0,s)+ind+code.value.slice(t);code.selectionStart=code.selectionEnd=s+ind.length;lines();store('vvce_'+cur,code.value)}});
+function msg(t,c){out.innerHTML='<pre class="'+(c||'msg')+'">'+esc(t)+'</pre>'}
+function go(k){cur=k;store('vvce_tab',k);var W=document.getElementById('win');W.className=W.className.replace(/\bth-\w+/g,'').trim()+' th-'+k;[].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.k===k)});
+  var saved=store('vvce_'+k);code.value=saved!==null&&saved!==undefined?saved:L[k].code;lines();code.scrollTop=0;
+  $('run').textContent=L[k].btn;$('fname').textContent=L[k].n+' Editor – program.'+L[k].ext;document.querySelector('.ht b').textContent=L[k].n+' Editor';document.title=L[k].n+' Editor – VIDHYAVERSE';
+  $('inpw').classList.toggle('on',k==='cpp');$('hint').classList.toggle('on',k==='sql');
+  msg('Tap '+L[k].btn.replace(/^\S+\s/,'')+' to see the output.');
+  $('db').innerHTML='';if(k==='sql')sqlInfo();out.classList.toggle('con',k==='cpp');
+  var b=tabs.querySelector('.on');if(b)tabs.scrollLeft=b.offsetLeft-(tabs.clientWidth-b.offsetWidth)/2;}
+/* restore */
+$('rst').onclick=function(){code.value=L[cur].code;store('vvce_'+cur,code.value);lines();if(cur==='sql'&&DB){try{DB.close()}catch(e){}DB=null;sqlReady().then(sqlInfo)}msg('Restored the sample program.')};
+/* script loader */
+var loaded={};
+function load(src){if(!loaded[src])loaded[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete loaded[src];rej(new Error('load'))};document.head.appendChild(s)});return loaded[src]}
+function net(){msg('Could not load. Please check your internet connection and try again.\nஇணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.','err')}
+/* frame output (HTML, JS, PHP) */
+function frame(html,h){out.innerHTML='';var f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-modals');out.appendChild(f);f.srcdoc=html;
+  f.onload=function(){try{}catch(e){}};if(h)f.style.minHeight=h+'px'}
+window.addEventListener('message',function(e){if(e.data&&e.data.vvh){var f=out.querySelector('iframe');if(f)f.style.height=Math.max(140,Math.min(e.data.vvh+20,2000))+'px'}});
+var SIZER='<script>addEventListener("load",function(){parent.postMessage({vvh:document.documentElement.scrollHeight},"*")});<\/script>';
+/* ---------- Python (Pyodide) ---------- */
+var PY=null,PYV='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+function runPy(){msg('Loading Python… (first time only, needs internet)');
+  (PY||(PY=load(PYV+'pyodide.js').then(function(){return loadPyodide({indexURL:PYV})}))).then(function(py){
+    var buf='';py.setStdout({batched:function(s){buf+=s+'\n'}});py.setStderr({batched:function(s){buf+=s+'\n'}});
+    py.setStdin({stdin:function(){var v=prompt('Input:');return v===null?'':v}});
+    out.innerHTML='<pre class="msg">Running…</pre>';
+    return py.runPythonAsync(code.value).then(function(){out.innerHTML='<pre>'+esc(buf||'(no output)')+'</pre>'},function(e){
+      var m=String(e.message||e);var i=m.lastIndexOf('File "<exec>"');m=i>=0?m.slice(i).replace('File "<exec>", ',''):m;
+      out.innerHTML=(buf?'<pre>'+esc(buf)+'</pre>':'')+'<pre class="err">'+esc(m.trim())+'</pre>'});
+  }).catch(function(){PY=null;net()});}
+/* ---------- SQL (sql.js) ---------- */
+var SQLJS=null,DB=null,SQV='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
+function sqlReady(){if(!SQLJS)SQLJS=load(SQV+'sql-wasm.js').then(function(){return initSqlJs({locateFile:function(f){return SQV+f}})});
+  return SQLJS.then(function(S){if(!DB){DB=new S.Database();DB.run(SQLINIT)}return DB})}
+function sqlInfo(){if(!DB){$('db').innerHTML='Database: <b>Student</b> (5 records) – Admno, Name, Gender, Age, Place<br><b>Emp</b> (5 records) – Empno, Name, BasicPay, Allowance, Deduction, GrossPay, NetPay';return}
+  try{var r=DB.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"),t=[];
+  (r[0]?r[0].values:[]).forEach(function(v){var c=DB.exec('SELECT COUNT(*) FROM "'+v[0]+'"')[0].values[0][0];t.push('<b>'+esc(v[0])+'</b> ('+c+' records)')});
+  $('db').innerHTML='Your database: '+(t.join(', ')||'no tables')}catch(e){}}
+function tbl(r){var h='<table><tr>'+r.columns.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr>';
+  r.values.forEach(function(v){h+='<tr>'+v.map(function(x){return '<td>'+(x===null?'<i>NULL</i>':esc(x))+'</td>'}).join('')+'</tr>'});
+  return h+'</table><pre class="msg">'+r.values.length+' row(s)</pre>'}
+function runSql(){msg('Loading SQL… (first time only, needs internet)');
+  sqlReady().then(function(db){var src=code.value.replace(/^\s*(DESC|DESCRIBE)\s+(\w+)\s*;?/gim,"PRAGMA table_info($2);").replace(/^\s*SHOW\s+TABLES\s*;?/gim,"SELECT name AS Tables FROM sqlite_master WHERE type='table';");
+    var h='';try{var parts=splitSql(src);if(!parts.length){msg('Type an SQL command.');return}
+      parts.forEach(function(q){var r=db.exec(q);if(r.length)r.forEach(function(x){h+=tbl(x)});else h+='<pre class="ok">'+esc(q.split(/\s+/)[0].toUpperCase())+' – Query OK, '+db.getRowsModified()+' row(s) affected</pre>'});
+      out.innerHTML=h}catch(e){out.innerHTML=h+'<pre class="err">Error: '+esc(e.message)+'</pre>'}sqlInfo();
+  }).catch(function(){SQLJS=null;net()});}
+function splitSql(s){var a=[],c='',q=null;for(var i=0;i<s.length;i++){var ch=s[i];
+  if(!q&&ch==='-'&&s[i+1]==='-'){while(i<s.length&&s[i]!=='\n')i++;c+='\n';continue}
+  if(q){c+=ch;if(ch===q)q=null;continue}if(ch==="'"||ch==='"'){q=ch;c+=ch;continue}
+  if(ch===';'){if(c.trim())a.push(c.trim());c='';continue}c+=ch}if(c.trim())a.push(c.trim());return a}
+/* ---------- C++ (JSCPP) ---------- */
+var CPP=null;
+function runCpp(){out.classList.add('con');msg('Compiling… (first time needs internet)');
+  (CPP||(CPP=load('https://cdn.jsdelivr.net/npm/JSCPP@2.0.9/dist/JSCPP.es5.min.js'))).then(function(){
+    var buf='';try{var rc=JSCPP.run(code.value,$('inp').value,{stdio:{write:function(s){buf+=s}},unsigned_overflow:'ignore'});
+      out.innerHTML='<pre>'+esc(buf)+'</pre><pre class="msg">--------------------------------\nProcess exited with return value '+rc+'\nPress any key to continue . . .</pre>';out.classList.add('con')}
+    catch(e){out.innerHTML=(buf?'<pre>'+esc(buf)+'</pre>':'')+'<pre class="err">'+esc(String(e.message||e))+'</pre>'}
+  }).catch(function(){CPP=null;net()});}
+/* ---------- HTML / JavaScript ---------- */
+function runHtml(){var c=code.value;frame(c.replace(/<\/body>/i,SIZER+'</body>')+(/<\/body>/i.test(c)?'':SIZER))}
+function runJs(){var c=code.value.replace(/<\/script/gi,'<\\/script');
+  frame('<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font:15px/1.6 sans-serif;margin:10px}.e{color:#b91c1c}.c{font-family:monospace;white-space:pre-wrap}</style></head><body><script>'+
+  'function __p(t,c){var d=document.createElement("div");d.className=c||"c";d.textContent=t;document.body.appendChild(d)}'+
+  'console.log=function(){__p([].map.call(arguments,function(x){return typeof x==="object"?JSON.stringify(x):String(x)}).join(" "))};'+
+  'window.onerror=function(m,s,l){__p("Error: "+m+(l?" (line "+l+")":""),"e")};<\/script><script>'+c+'<\/script>'+SIZER+'</body></html>')}
+/* ---------- JSP (runs as HTML; Java in <% %> and <%= %> is translated) ---------- */
+function java2js(s){
+  s=s.replace(/\bnew\s+java\.util\.Date\s*\(\s*\)/g,'new Date().toString()').replace(/\bnew\s+Date\s*\(\s*\)/g,'new Date().toString()');
+  s=s.replace(/\b(?:public\s+|private\s+|protected\s+|static\s+)*(?:int|long|double|float|char|boolean|String|void)(?:\s*\[\s*\])?\s+(\w+)\s*\(([^)]*)\)\s*\{/g,function(m,n,ps){return 'function '+n+'('+ps.split(',').map(function(x){x=x.trim().split(/\s+/);return x[x.length-1]}).filter(Boolean).join(',')+'){'});
+  s=s.replace(/\b(int|long|short|byte|double|float|char|boolean|String|var)\s*\[\s*\]\s*(\w+)\s*=\s*\{([^}]*)\}/g,'let $2=[$3]');
+  s=s.replace(/\bnew\s+(int|long|short|byte|double|float)\s*\[([^\]]+)\]/g,'new Array($2).fill(0)').replace(/\bnew\s+(String|char|boolean)\s*\[([^\]]+)\]/g,'new Array($2).fill(null)');
+  s=s.replace(/\b(int|long|short|byte|double|float|char|boolean|String)\s*\[\s*\]\s+(\w+)/g,'let $2');
+  s=s.replace(/\(\s*(int|long|short|byte)\s*\)\s*/g,'Math.trunc').replace(/\(\s*(double|float)\s*\)\s*/g,'');
+  s=s.replace(/(^|[;{}(\s])(?:final\s+)?(int|long|short|byte|double|float|char|boolean|String)\s+(?=[A-Za-z_]\w*\s*(=|;|,|:))/g,'$1let ');
+  s=s.replace(/\.length\(\)/g,'.length').replace(/\.equals\(/g,'.__eq(').replace(/\.equalsIgnoreCase\(/g,'.__eqi(');
+  s=s.replace(/System\.out\.print(ln)?\s*\(/g,'out.print$1(');
+  s=s.replace(/Integer\.parseInt\(/g,'parseInt(').replace(/Double\.parseDouble\(/g,'parseFloat(').replace(/String\.valueOf\(/g,'String(');
+  s=s.replace(/for\s*\(\s*let\s+(\w+)\s*:\s*([^)]+)\)/g,'for (let $1 of $2)');
+  return s}
+function jspToJs(src){var js='',i=0,decl='';src=src.replace(/<%--[\s\S]*?--%>/g,'');
+  while(i<src.length){var s=src.indexOf('<%',i);if(s<0){js+='__w('+JSON.stringify(src.slice(i))+');\n';break}
+    if(s>i)js+='__w('+JSON.stringify(src.slice(i,s))+');\n';var e=src.indexOf('%>',s+2);if(e<0)throw new Error('Missing %> to close <% … ');
+    var body=src.slice(s+2,e),k=body.charAt(0);
+    if(k==='@'){}else if(k==='=')js+='__w('+java2js(body.slice(1).trim().replace(/;$/,''))+');\n';
+    else if(k==='!')decl+=java2js(body.slice(1))+'\n';else js+=java2js(body)+'\n';
+    i=e+2;if(k==='@'&&src[i]==='\n')i++}
+  return decl+js}
+function runJsp(){var js;try{js=jspToJs(code.value)}catch(e){msg(e.message,'err');return}
+  var w=js.replace(/<\/script/gi,'<\\/script');
+  frame('<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font:15px/1.6 sans-serif;margin:10px}.e{color:#b91c1c;font-family:monospace;white-space:pre-wrap}</style></head><body><script>'+
+  'String.prototype.__eq=function(x){return String(this)===String(x)};String.prototype.__eqi=function(x){return String(this).toLowerCase()===String(x).toLowerCase()};'+
+  'var __h="";function __w(x){__h+=(x===null||x===undefined)?"null":String(x)}var out={print:function(x){__w(x)},println:function(x){__w((x===undefined?"":x)+"\\n")}};'+
+  'var request={getParameter:function(){return null}},session={getAttribute:function(){return null},setAttribute:function(){}};'+
+  'try{(function(){'+w+'})();document.open();document.write(__h);document.close();}catch(e){document.body.innerHTML="";var d=document.createElement("div");d.className="e";d.textContent="JSP Error: "+e.message+"\\n(This editor runs simple Java in JSP: variables, if, for, while, out.println and <%= %>.)";document.body.appendChild(d)}<\/script>'+SIZER+'</body></html>')}
+/* ---------- PHP (built-in, no internet needed) ---------- */
+function runPhp(){try{var r=PHP.run(code.value);frame('<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font:15px/1.6 sans-serif;margin:10px;word-wrap:break-word}</style></head><body>'+r+SIZER+'</body></html>')}
+  catch(e){msg(String(e.message||e),'err')}}
+var RUN={py:runPy,php:runPhp,sql:runSql,html:runHtml,jsp:runJsp,js:runJs,cpp:runCpp};
+$('run').onclick=function(){if(!wrongLang())RUN[cur]();if(innerWidth<900)setTimeout(function(){var r=$('out').getBoundingClientRect();if(r.top>innerHeight-120)$('out').scrollIntoView({behavior:'smooth',block:'start'})},60)};
+/* ---------- SQL hint ---------- */
+$('hb').onclick=function(){var o=$('hint').classList.toggle('open');$('hbi').textContent=o?'▴':'▾'};
+[].forEach.call(document.querySelectorAll('.hq button'),function(b){b.onclick=function(){code.value=b.textContent+'\n';store('vvce_sql',code.value);lines();$('run').click()}});
+/* ---------- Menus ---------- */
+var mb=$('mb');
+mb.addEventListener('click',function(e){var t=e.target.closest('.fmb');if(t){e.stopPropagation();var l=t.nextElementSibling,on=l.classList.contains('on');[].forEach.call(mb.querySelectorAll('.fml'),function(x){x.classList.remove('on')});if(!on)l.classList.add('on');return}
+  if(e.target.closest('.fmt')&&!e.target.closest('button'))e.stopPropagation()});
+document.addEventListener('click',function(){[].forEach.call(mb.querySelectorAll('.fml'),function(x){x.classList.remove('on')})});
+function back(){if(history.length>1&&document.referrer&&document.referrer.indexOf(location.host)>=0)history.back();else location.href='index.html'}
+$('back').onclick=back;
+var win=$('win');
+$('wmin').onclick=function(){win.classList.remove('max');win.classList.toggle('min');$('wmax').textContent='▢'};
+$('wmax').onclick=function(){win.classList.remove('min');var m=win.classList.toggle('max');this.textContent=m?'❐':'▢';this.title=m?'Restore size':'Maximize';if(m){try{history.pushState({vvmax:1},'')}catch(e){}}};
+window.addEventListener('popstate',function(){if($('ov').classList.contains('on')){$('ov').classList.remove('on');return}if(win.classList.contains('max')){win.classList.remove('max');$('wmax').textContent='▢'}});
+$('wcls').onclick=back;
+function sel(){return code.value.slice(code.selectionStart,code.selectionEnd)}
+function put(t){var s=code.selectionStart,e=code.selectionEnd;code.value=code.value.slice(0,s)+t+code.value.slice(e);code.selectionStart=code.selectionEnd=s+t.length;code.focus();lines();store('vvce_'+cur,code.value)}
+function toast(t){msg(t)}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return new Promise(function(res,rej){try{document.execCommand('copy')?res():rej()}catch(e){rej(e)}})}
+var FMT={font:"ui-monospace,Menlo,Consolas,'Courier New',monospace",size:14,fg:null,bg:null};
+try{var sf=JSON.parse(store('vvce_fmt')||'null');if(sf)for(var k in sf)FMT[k]=sf[k];if(FMT.fg==='#111827')FMT.fg=null;if(FMT.bg==='#ffffff')FMT.bg=null}catch(e){}
+function applyFmt(){[code,hlEl].forEach(function(e){e.style.fontFamily=FMT.font;e.style.fontSize=FMT.size+'px'});gut.style.fontSize=FMT.size+'px';gut.style.fontFamily=FMT.font;
+  hlEl.style.color=FMT.fg||'';hlEl.classList.toggle('mono',!!FMT.fg);code.style.caretColor=FMT.fg||'';document.querySelector('.ed').style.background=FMT.bg||'';
+  $('ffont').value=FMT.font;$('fsz').textContent=FMT.size;$('ffg').value=FMT.fg||'#111827';$('fbg').value=FMT.bg||'#ffffff';store('vvce_fmt',JSON.stringify(FMT))}
+$('ffont').onchange=function(){FMT.font=this.value;applyFmt()};$('ffg').oninput=function(){FMT.fg=this.value;applyFmt()};$('fbg').oninput=function(){FMT.bg=this.value;applyFmt()};
+applyFmt();
+mb.addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;var f=b.dataset.f;
+  if(f==='sz-'||f==='sz+'){e.stopPropagation();FMT.size=Math.max(10,Math.min(26,FMT.size+(f==='sz+'?1:-1)));applyFmt();return}
+  [].forEach.call(mb.querySelectorAll('.fml'),function(x){x.classList.remove('on')});
+  if(f==='new'){code.value=L[cur].blank;store('vvce_'+cur,code.value);lines();code.focus();msg('New '+L[cur].n+' program.')}
+  else if(f==='dl'){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code.value],{type:'text/plain'}));a.download='program.'+L[cur].ext;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  else if(f==='pr'){$('pcode').textContent=code.value;window.print()}
+  else if(f==='cl')back();
+  else if(f==='undo'){code.focus();try{document.execCommand('undo')}catch(x){}lines()}
+  else if(f==='all'){code.focus();code.select()}
+  else if(f==='copy'||f==='cut'){var t=sel();if(!t){t=code.value;code.select()}copyText(t).then(function(){if(f==='cut'){put('')}toast(f==='cut'?'Cut to clipboard.':'Copied to clipboard.')},function(){toast('Long-press the code to copy.')})}
+  else if(f==='paste'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){put(t);toast('Pasted.')},function(){toast('Long-press inside the code and choose Paste.')});else toast('Long-press inside the code and choose Paste.')}
+  else if(f==='fmtreset'){FMT={font:"ui-monospace,Menlo,Consolas,'Courier New',monospace",size:14,fg:null,bg:null};applyFmt()}
+  else if(f==='syn')showSyn();else if(f==='les')showLes();else if(f==='keys')showHelp();});
+/* ---------- Help sheets ---------- */
+function sheet(t,h){$('ovt').textContent=t;$('ovb').innerHTML=h;$('ov').classList.add('on');try{history.pushState({vvov:1},'')}catch(e){}}
+$('ovx').onclick=function(){$('ov').classList.remove('on')};$('ov').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+var SYN={
+py:[['Output / Input','print("Hello")\nname = input("Enter name: ")\nn = int(input("Enter a number: "))'],
+ ['if … elif … else','if mark >= 90:\n    print("A")\nelif mark >= 60:\n    print("B")\nelse:\n    print("C")'],
+ ['for loop / range()','for i in range(1, 6):\n    print(i)'],
+ ['while loop','i = 1\nwhile i <= 5:\n    print(i)\n    i = i + 1'],
+ ['Function','def add(a, b):\n    return a + b\n\nprint(add(5, 3))'],
+ ['List / Tuple / Dictionary','marks = [80, 90, 70]\nt = (1, 2, 3)\nd = {"name": "Arun", "age": 17}\nprint(marks[0], t[1], d["name"])'],
+ ['String slicing','s = "COMPUTER"\nprint(s[0:4])\nprint(s[::-1])'],
+ ['Class and object','class Student:\n    def __init__(self, name):\n        self.name = name\n    def show(self):\n        print("Name :", self.name)\n\ns = Student("Kavin")\ns.show()']],
+php:[['echo and variables','<?php\n$name = "Arun";\n$age = 17;\necho "Name : " . $name . "<br>";\necho "Age : $age";\n?>'],
+ ['if … elseif … else','<?php\n$mark = 75;\nif ($mark >= 90) {\n    echo "A";\n} elseif ($mark >= 60) {\n    echo "B";\n} else {\n    echo "C";\n}\n?>'],
+ ['switch','<?php\n$day = 2;\nswitch ($day) {\n    case 1: echo "Monday"; break;\n    case 2: echo "Tuesday"; break;\n    default: echo "Other day";\n}\n?>'],
+ ['for / while / do…while','<?php\nfor ($i = 1; $i <= 5; $i++) {\n    echo $i . " ";\n}\n$j = 1;\nwhile ($j <= 3) {\n    echo "<br>j = $j";\n    $j++;\n}\n?>'],
+ ['Arrays and foreach','<?php\n$colors = array("Red", "Green", "Blue");\n$age = array("Arun" => 17, "Divya" => 16);\nforeach ($colors as $c) {\n    echo $c . "<br>";\n}\nforeach ($age as $k => $v) {\n    echo "$k is $v years<br>";\n}\n?>'],
+ ['Function','<?php\nfunction add($a, $b) {\n    return $a + $b;\n}\necho "Sum = " . add(10, 20);\n?>'],
+ ['String functions','<?php\n$s = "Computer Applications";\necho strlen($s) . "<br>";\necho strtoupper($s) . "<br>";\necho strrev($s) . "<br>";\necho str_word_count($s);\n?>']],
+sql:[['CREATE TABLE','CREATE TABLE Marks (\n  Admno INTEGER,\n  Subject VARCHAR(20),\n  Mark INTEGER\n);'],
+ ['INSERT','INSERT INTO Student VALUES (106, \'Priya\', \'F\', 16, \'Erode\');\nSELECT * FROM Student;'],
+ ['SELECT … WHERE','SELECT Name, Age FROM Student WHERE Age = 17;'],
+ ['ORDER BY','SELECT * FROM Student ORDER BY Name;\nSELECT * FROM Student ORDER BY Age DESC;'],
+ ['DISTINCT / BETWEEN / LIKE / IN','SELECT DISTINCT Place FROM Student;\nSELECT * FROM Student WHERE Admno BETWEEN 102 AND 104;\nSELECT * FROM Student WHERE Name LIKE \'K%\';\nSELECT * FROM Student WHERE Place IN (\'Salem\', \'Chennai\');'],
+ ['GROUP BY / COUNT / AVG','SELECT Gender, COUNT(*) FROM Student GROUP BY Gender;\nSELECT AVG(Age) FROM Student;'],
+ ['Emp table','SELECT * FROM Emp;\nSELECT Name, NetPay FROM Emp WHERE NetPay > 30000;\nSELECT SUM(NetPay) AS Total FROM Emp;'],
+ ['Calculate GrossPay / NetPay','INSERT INTO Emp (Empno, Name, BasicPay, Allowance, Deduction) VALUES (1006, \'Anitha\', 27000, 5000, 1800);\nUPDATE Emp SET GrossPay = BasicPay + Allowance, NetPay = BasicPay + Allowance - Deduction WHERE Empno = 1006;\nSELECT * FROM Emp;'],
+ ['UPDATE','UPDATE Student SET Age = 18 WHERE Admno = 101;\nSELECT * FROM Student;'],
+ ['DELETE','DELETE FROM Student WHERE Admno = 105;\nSELECT * FROM Student;'],
+ ['ALTER / DROP','ALTER TABLE Student ADD Mark INTEGER;\nSELECT * FROM Student;\n-- DROP TABLE Student;  (removes the table)']],
+html:[['Basic structure','<!DOCTYPE html>\n<html>\n<head>\n<title>Title</title>\n</head>\n<body>\n<h1>Heading</h1>\n<p>Paragraph</p>\n</body>\n</html>'],
+ ['Text formatting','<b>Bold</b> <i>Italic</i> <u>Underline</u><br>\nH<sub>2</sub>O and a<sup>2</sup>'],
+ ['Lists','<ol>\n  <li>One</li>\n  <li>Two</li>\n</ol>\n<ul>\n  <li>Apple</li>\n  <li>Mango</li>\n</ul>'],
+ ['Link and image','<a href="https://vidhyaverse.org">VIDHYAVERSE</a><br>\n<img src="icon-192.png" width="80" alt="logo">'],
+ ['Table','<table border="1">\n  <tr><th>Name</th><th>Mark</th></tr>\n  <tr><td>Arun</td><td>90</td></tr>\n</table>'],
+ ['Form','<form>\n  Name: <input type="text"><br>\n  <input type="radio" name="g"> Male\n  <input type="radio" name="g"> Female<br>\n  <input type="submit" value="Submit">\n</form>']],
+jsp:[['Page directive and HTML','<%@ page language="java" contentType="text/html" %>\n<html>\n<body>\n<h2>Hello JSP</h2>\n</body>\n</html>'],
+ ['Scriptlet <% %> and expression <%= %>','<html>\n<body>\n<%\n    int a = 10, b = 20;\n    int sum = a + b;\n%>\n<p>Sum = <%= sum %></p>\n</body>\n</html>'],
+ ['out.println()','<html>\n<body>\n<%\n    out.println("<h3>Welcome</h3>");\n    out.println("Today: " + new java.util.Date());\n%>\n</body>\n</html>'],
+ ['if … else','<html>\n<body>\n<%\n    int mark = 72;\n    if (mark >= 35) {\n        out.println("<b>Pass</b>");\n    } else {\n        out.println("<b>Fail</b>");\n    }\n%>\n</body>\n</html>'],
+ ['for loop with table','<html>\n<body>\n<table border="1">\n<tr><th>No</th><th>Square</th></tr>\n<% for (int i = 1; i <= 5; i++) { %>\n<tr><td><%= i %></td><td><%= i * i %></td></tr>\n<% } %>\n</table>\n</body>\n</html>'],
+ ['Declaration <%! %>','<%!\n    int square(int x) {\n        return x * x;\n    }\n%>\n<html>\n<body>\nSquare of 7 = <%= square(7) %>\n</body>\n</html>']],
+js:[['Output','document.write("Hello<br>");\nconsole.log("Shown below the page");\nalert("Welcome");'],
+ ['Variables and operators','var a = 10, b = 3;\ndocument.write(a + b, "<br>", a % b);'],
+ ['if … else','var mark = 75;\nif (mark >= 35) {\n  document.write("Pass");\n} else {\n  document.write("Fail");\n}'],
+ ['for / while','for (var i = 1; i <= 5; i++) {\n  document.write(i + " ");\n}'],
+ ['Function','function square(n) {\n  return n * n;\n}\ndocument.write(square(6));'],
+ ['Array','var a = [5, 10, 15];\nfor (var i = 0; i < a.length; i++) {\n  document.write(a[i] + "<br>");\n}']],
+cpp:[['Program structure','#include <iostream>\nusing namespace std;\n\nint main()\n{\n    cout << "Hello" << endl;\n    return 0;\n}'],
+ ['cin and cout','#include <iostream>\nusing namespace std;\n\nint main()\n{\n    int a, b;\n    cin >> a >> b;\n    cout << "Sum = " << a + b;\n    return 0;\n}'],
+ ['if … else','#include <iostream>\nusing namespace std;\n\nint main()\n{\n    int n = 7;\n    if (n % 2 == 0)\n        cout << "Even";\n    else\n        cout << "Odd";\n    return 0;\n}'],
+ ['Loops','#include <iostream>\nusing namespace std;\n\nint main()\n{\n    for (int i = 1; i <= 5; i++)\n        cout << i << " ";\n    return 0;\n}'],
+ ['Function','#include <iostream>\nusing namespace std;\n\nint square(int x)\n{\n    return x * x;\n}\n\nint main()\n{\n    cout << square(9);\n    return 0;\n}'],
+ ['Array','#include <iostream>\nusing namespace std;\n\nint main()\n{\n    int a[5] = {10, 20, 30, 40, 50};\n    for (int i = 0; i < 5; i++)\n        cout << a[i] << endl;\n    return 0;\n}']]};
+function showSyn(){var h='';SYN[cur].forEach(function(s,i){h+='<div class="card"><h4>'+esc(s[0])+'<button data-i="'+i+'">Try it ›</button></h4><pre>'+esc(s[1])+'</pre></div>'});
+  sheet(L[cur].n+' – Quick syntax',h);
+  [].forEach.call($('ovb').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){code.value=SYN[cur][+b.dataset.i][1]+'\n';store('vvce_'+cur,code.value);lines();$('ov').classList.remove('on');$('run').click()}})}
+var LES={py:['12CS','Python (Class 12 Computer Science)'],sql:['12CS','SQL (Class 12 Computer Science)'],cpp:['12CS','C++ (Class 12 Computer Science)'],php:['12CA','PHP (Class 12 Computer Applications)'],html:['11CA','HTML (Class 11 Computer Applications)'],jsp:['12CA','JSP / web pages (Computer Applications)'],js:['11CA','JavaScript (Class 11 Computer Applications)']};
+function showLes(){var l=LES[cur];sheet('Lessons & book-back','<p>'+esc(l[1])+'</p><div class="lk"><a href="'+l[0]+'_TAMIL_MEDIUM.html">📘 தமிழ் வழி</a><a href="'+l[0]+'_ENGLISH_MEDIUM.html">📗 English Medium</a></div><p style="color:#78716c;font-size:12.5px">Lessons, book-back questions and answers are in these pages.</p>')}
+function showHelp(){sheet('How to use','<div class="card"><p>1. Choose a language tab: Python, PHP, SQL, HTML, JavaScript or C++.<br>2. Type or change the program.<br>3. Tap <b>Run</b> (C++: <b>Compile &amp; Run</b>) to see the output.<br>4. <b>Restore</b> brings back the sample program.<br>5. <b>Help → Quick syntax cards → Try it</b> loads a ready example.<br>6. Your code is saved on this phone for each language.</p></div><div class="card"><p><b>SQL:</b> two tables are ready: Student (Admno, Name, Gender, Age, Place) and Emp (Empno, Name, BasicPay, Allowance, Deduction, GrossPay, NetPay), 5 records each. Admno and Empno are primary keys. Restore resets the tables.<br><b>C++:</b> type input values for cin in the Input box.<br><b>Python:</b> input() asks in a small box.<br>Python, SQL and C++ need internet the first time.</p></div>')}
+go(L[store('vvce_tab')]?store('vvce_tab'):'py');
+})();
+</script>
+<script>
+/* Small PHP interpreter for school programs: echo/print, variables, strings, arrays,
+   if/elseif/else, switch, for, while, do-while, foreach, functions and common built-in functions. */
+var PHP=(function(){
+var KW={'if':1,'else':1,'elseif':1,'while':1,'for':1,'foreach':1,'do':1,'switch':1,'case':1,'default':1,'break':1,'continue':1,'return':1,'function':1,'echo':1,'print':1,'as':1,'array':1,'true':1,'false':1,'null':1,'and':1,'or':1,'not':1,'global':1,'new':1,'isset':0};
+function tok(src){var t=[],i=0,n=src.length;
+  while(i<n){var c=src[i];
+    if(/\s/.test(c)){i++;continue}
+    if(c==='/'&&src[i+1]==='/'||c==='#'){while(i<n&&src[i]!=='\n'){if(src[i]==='?'&&src[i+1]==='>')break;i++}continue}
+    if(c==='/'&&src[i+1]==='*'){var e=src.indexOf('*/',i+2);i=e<0?n:e+2;continue}
+    if(c==='$'&&/[A-Za-z_]/.test(src[i+1]||'')){var j=i+1;while(j<n&&/\w/.test(src[j]))j++;t.push({t:'var',v:src.slice(i+1,j)});i=j;continue}
+    if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(src[i+1]||''))){var j=i;while(j<n&&/[0-9.eE_]/.test(src[j])){if(src[j]==='.'&&!/[0-9]/.test(src[j+1]||''))break;j++}t.push({t:'num',v:src.slice(i,j).replace(/_/g,'')});i=j;continue}
+    if(/[A-Za-z_]/.test(c)){var j=i;while(j<n&&/\w/.test(src[j]))j++;t.push({t:'id',v:src.slice(i,j)});i=j;continue}
+    if(c==="'"){var j=i+1,s='';while(j<n&&src[j]!=="'"){if(src[j]==='\\'&&(src[j+1]==="'"||src[j+1]==='\\')){s+=src[j+1];j+=2;continue}s+=src[j++]}t.push({t:'str',v:JSON.stringify(s)});i=j+1;continue}
+    if(c==='"'){var j=i+1,raw='';while(j<n&&src[j]!=='"'){if(src[j]==='\\'){raw+=src[j]+src[j+1];j+=2;continue}raw+=src[j++]}t.push({t:'str',v:interp(raw)});i=j+1;continue}
+    var three=src.substr(i,3),two=src.substr(i,2);
+    if(['===','!==','**=','<=>','...'].indexOf(three)>=0){t.push({t:'op',v:three});i+=3;continue}
+    if(['==','!=','<>','<=','>=','&&','||','++','--','+=','-=','*=','/=','.=','%=','=>','->','::','**','??'].indexOf(two)>=0){t.push({t:'op',v:two});i+=2;continue}
+    t.push({t:'op',v:c});i++}
+  return t}
+function unesc(s){return s.replace(/\\(n|t|r|"|\\|\$|0)/g,function(m,a){return{n:'\n',t:'\t',r:'\r','"':'"','\\':'\\','$':'$','0':'\0'}[a]})}
+function interp(raw){var parts=[],i=0,lit='';
+  while(i<raw.length){var c=raw[i];
+    if(c==='\\'){lit+=raw.substr(i,2);i+=2;continue}
+    if(c==='{'&&raw[i+1]==='$'){var d=1,j=i+1;while(j<raw.length&&d){if(raw[j]==='{')d++;else if(raw[j]==='}')d--;j++}
+      if(lit){parts.push(JSON.stringify(unesc(lit)));lit=''}parts.push('__s('+expr(tok(raw.slice(i+1,j-1)))+')');i=j;continue}
+    if(c==='$'&&/[A-Za-z_]/.test(raw[i+1]||'')){var j=i+1;while(j<raw.length&&/\w/.test(raw[j]))j++;var e='v_'+raw.slice(i+1,j);
+      if(raw[j]==='['){var k=raw.indexOf(']',j);var key=raw.slice(j+1,k);e+='['+(/^\$/.test(key)?'v_'+key.slice(1):/^-?\d+$/.test(key)?key:JSON.stringify(key.replace(/^['"]|['"]$/g,'')))+']';j=k+1}
+      if(lit){parts.push(JSON.stringify(unesc(lit)));lit=''}parts.push('__s('+e+')');i=j;continue}
+    lit+=c;i++}
+  if(lit||!parts.length)parts.push(JSON.stringify(unesc(lit)));
+  return '('+parts.join('+')+')'}
+var FUN={};
+function expr(t){return conv(t,0,t.length)}
+/* convert a token range into JS */
+function conv(t,a,b){var o=[],i=a;
+  function prevVal(){for(var k=o.length-1;k>=0;k--){var x=o[k];if(x==='')continue;return /[\w\)\]"'`]$/.test(x)}return false}
+  while(i<b){var x=t[i];
+    if(x.t==='var'){o.push(x.v==='this'?'this':'v_'+x.v);i++;
+      if(t[i]&&t[i].v==='['&&t[i+1]&&t[i+1].v===']'&&t[i+2]&&t[i+2].v==='='){var last=o.pop();o.push('__push('+last+',');var e=findEnd(t,i+3,b);o.push(conv(t,i+3,e)+')');i=e;}
+      continue}
+    if(x.t==='num'||x.t==='str'){o.push(x.v);i++;continue}
+    if(x.t==='id'){var v=x.v,lv=v.toLowerCase();
+      if(lv==='true'||lv==='false'||lv==='null'){o.push(lv);i++;continue}
+      if(lv==='and'){o.push('&&');i++;continue}if(lv==='or'){o.push('||');i++;continue}
+      if(lv==='array'&&t[i+1]&&t[i+1].v==='('){var cl=match(t,i+1);o.push(arr(t,i+2,cl));i=cl+1;continue}
+      if(lv==='isset'||lv==='empty'){var cl=match(t,i+1);o.push((lv==='isset'?'__isset':'__empty')+'(function(){try{return '+conv(t,i+2,cl)+'}catch(e){return undefined}})');i=cl+1;continue}
+      if(lv==='php_eol'){o.push('"\\n"');i++;continue}
+      if(lv==='m_pi'){o.push('Math.PI');i++;continue}
+      if(t[i+1]&&t[i+1].v==='('){o.push(FUN[lv]?'f_'+lv:'__b('+JSON.stringify(lv)+')');i++;continue}
+      o.push('__c('+JSON.stringify(v)+')');i++;continue}
+    if(x.t==='op'){var v=x.v;
+      if(v==='['&&!prevVal()){var cl=match(t,i);o.push(arr(t,i+1,cl));i=cl+1;continue}
+      if(v==='.'){o.push('+""+');i++;continue}
+      if(v==='.='){o.push('+=""+');i++;continue}
+      if(v==='<>'){o.push('!=');i++;continue}
+      if(v==='@'){i++;continue}
+      if(v==='!'&&t[i+1]&&t[i+1].t==='id'&&t[i+1].v.toLowerCase()==='not'){i++;continue}
+      o.push(v);i++;continue}
+    i++}
+  return o.join(' ')}
+function match(t,i){var open=t[i].v,close={'(':')','[':']','{':'}'}[open],d=0;for(var k=i;k<t.length;k++){if(t[k].v===open)d++;else if(t[k].v===close){d--;if(!d)return k}}throw new Error('PHP Parse error: missing "'+close+'"')}
+function findEnd(t,i,b){var d=0;for(var k=i;k<b;k++){var v=t[k].v;if(t[k].t==='op'){if('([{'.indexOf(v)>=0)d++;else if(')]}'.indexOf(v)>=0){if(!d)return k;d--}else if((v===';'||v===',')&&!d)return k}}return b}
+function arr(t,a,b){var items=[],i=a;while(i<b){var e=findEnd(t,i,b),arrow=-1,d=0;
+    for(var k=i;k<e;k++){var v=t[k].v;if('([{'.indexOf(v)>=0&&t[k].t==='op')d++;else if(')]}'.indexOf(v)>=0&&t[k].t==='op')d--;else if(v==='=>'&&!d){arrow=k;break}}
+    if(e>i)items.push(arrow>=0?'['+conv(t,i,arrow)+','+conv(t,arrow+1,e)+']':'[null,'+conv(t,i,e)+']');
+    i=e+1}
+  return '__A(['+items.join(',')+'])'}
+/* statements */
+function stmts(t,a,b){var o=[],i=a;
+  while(i<b){var x=t[i];
+    if(x.t==='op'&&x.v===';'){i++;continue}
+    if(x.t==='op'&&(x.v==='{'||x.v==='}')){o.push(x.v);i++;continue}
+    if(x.t==='op'&&x.v===':'){o.push(':');i++;continue}
+    if(x.t==='id'){var v=x.v.toLowerCase();
+      if(v==='echo'||v==='print'){var e=findStmtEnd(t,i+1,b);var parts=splitTop(t,i+1,e);o.push(parts.map(function(p){return '__o('+conv(t,p[0],p[1])+');'}).join(''));i=e+1;continue}
+      if(v==='if'||v==='while'||v==='switch'){var cl=match(t,i+1);o.push(v+'('+conv(t,i+2,cl)+')');i=cl+1;continue}
+      if(v==='elseif'){var cl=match(t,i+1);o.push('else if('+conv(t,i+2,cl)+')');i=cl+1;continue}
+      if(v==='else'||v==='do'){o.push(v+' ');i++;continue}
+      if(v==='for'){var cl=match(t,i+1);var p=[],s=i+2;for(var k=i+2;k<=cl;k++){if((t[k].v===';'&&depth(t,i+2,k)===0)||k===cl){p.push(convList(t,s,k));s=k+1}}o.push('for('+p.join(';')+')');i=cl+1;continue}
+      if(v==='foreach'){var cl=match(t,i+1),as=-1;for(var k=i+2;k<cl;k++)if(t[k].t==='id'&&t[k].v.toLowerCase()==='as'){as=k;break}
+        var src=conv(t,i+2,as),ar=-1;for(var k=as+1;k<cl;k++)if(t[k].v==='=>'){ar=k;break}
+        var kv=ar>=0?'['+conv(t,as+1,ar)+','+conv(t,ar+1,cl).replace(/^&\s*/,'')+']':'[,'+conv(t,as+1,cl).replace(/^&\s*/,'')+']';
+        o.push('for('+kv+' of __ent('+src+'))');i=cl+1;continue}
+      if(v==='case'){var e=i+1;while(e<b&&!(t[e].v===':'&&t[e].t==='op'))e++;o.push('case '+conv(t,i+1,e)+':');i=e+1;continue}
+      if(v==='default'&&t[i+1]&&t[i+1].v===':'){o.push('default:');i+=2;continue}
+      if(v==='break'||v==='continue'){o.push(v+';');i++;if(t[i]&&t[i].t==='num')i++;continue}
+      if(v==='return'){var e=findStmtEnd(t,i+1,b);o.push('return '+conv(t,i+1,e)+';');i=e+1;continue}
+      if(v==='global'||v==='static'){var e=findStmtEnd(t,i+1,b);if(v==='static'){var parts=splitTop(t,i+1,e);o.push(parts.map(function(p){return conv(t,p[0],p[1])+';'}).join(''))}i=e+1;continue}
+      if(v==='function'){var name=t[i+1].v.toLowerCase(),cl=match(t,i+2);var ps=splitTop(t,i+3,cl).map(function(p){return conv(t,p[0],p[1]).replace(/^&\s*/,'')});
+        o.push('function f_'+name+'('+ps.join(',')+')');i=cl+1;continue}
+    }
+    var e=findStmtEnd(t,i,b);o.push(conv(t,i,e)+';');i=e+1}
+  return o.join('\n')}
+function depth(t,a,k){var d=0;for(var j=a;j<k;j++){if(t[j].t==='op'){if('([{'.indexOf(t[j].v)>=0)d++;else if(')]}'.indexOf(t[j].v)>=0)d--}}return d}
+function convList(t,a,b){return splitTop(t,a,b).map(function(p){return conv(t,p[0],p[1])}).join(',')}
+function findStmtEnd(t,i,b){var d=0;for(var k=i;k<b;k++){var x=t[k];if(x.t==='op'){if('([{'.indexOf(x.v)>=0)d++;else if(')]}'.indexOf(x.v)>=0){if(!d)return k;d--}else if(x.v===';'&&!d)return k}}return b}
+function splitTop(t,a,b){var r=[],s=a,d=0;for(var k=a;k<b;k++){var v=t[k].v;if(t[k].t==='op'){if('([{'.indexOf(v)>=0)d++;else if(')]}'.indexOf(v)>=0)d--;else if(v===','&&!d){r.push([s,k]);s=k+1}}}if(b>s)r.push([s,b]);return r}
+/* runtime */
+function num(x){return typeof x==='number'?x:typeof x==='boolean'?+x:x===null||x===undefined?0:parseFloat(x)||0}
+function str(x){if(x===true)return '1';if(x===false||x===null||x===undefined)return '';if(typeof x==='number'){if(!isFinite(x))return x>0?'INF':(isNaN(x)?'NAN':'-INF');return Number.isInteger(x)?String(x):String(parseFloat(x.toPrecision(14)))}if(typeof x==='object')return 'Array';return String(x)}
+function PA(){}
+function isA(x){return x instanceof PA}
+function keys(a){if(a.__order)return a.__order.slice();return Object.keys(a).filter(function(k){return k!=='__order'}).map(function(k){return /^-?\d+$/.test(k)?+k:k})}
+function nextKey(a){var m=-1;keys(a).forEach(function(k){if(typeof k==='number'&&k>m)m=k});return m+1}
+function printR(x,ind){if(!isA(x))return str(x);ind=ind||'';var s='Array\n'+ind+'(\n';keys(x).forEach(function(k){s+=ind+'    ['+k+'] => '+printR(x[k],ind+'        ')+'\n'});return s+ind+')\n'}
+function varDump(x,ind){ind=ind||'';if(isA(x)){var ks=keys(x),s='array('+ks.length+') {\n';ks.forEach(function(k){s+=ind+'  ['+(typeof k==='number'?k:'"'+k+'"')+']=>\n'+ind+'  '+varDump(x[k],ind+'  ')});return s+ind+'}\n'}
+  if(typeof x==='number')return (Number.isInteger(x)?'int(':'float(')+str(x)+')\n';if(typeof x==='boolean')return 'bool('+x+')\n';if(x===null||x===undefined)return 'NULL\n';return 'string('+String(x).length+') "'+x+'"\n'}
+function vals(a){return keys(a).map(function(k){return a[k]})}
+function fromList(l){var a=new PA();l.forEach(function(v,i){a[i]=v});return a}
+var B={
+strlen:function(s){return str(s).length},count:function(a){return isA(a)?keys(a).length:1},sizeof:function(a){return isA(a)?keys(a).length:1},
+strtoupper:function(s){return str(s).toUpperCase()},strtolower:function(s){return str(s).toLowerCase()},
+ucfirst:function(s){s=str(s);return s.charAt(0).toUpperCase()+s.slice(1)},ucwords:function(s){return str(s).replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})},lcfirst:function(s){s=str(s);return s.charAt(0).toLowerCase()+s.slice(1)},
+strrev:function(s){return str(s).split('').reverse().join('')},str_repeat:function(s,n){return str(s).repeat(num(n))},
+str_word_count:function(s){return (str(s).match(/[A-Za-z'-]+/g)||[]).length},strpos:function(h,n){var i=str(h).indexOf(str(n));return i<0?false:i},
+substr:function(s,a,l){s=str(s);a=num(a);if(a<0)a=Math.max(0,s.length+a);if(l===undefined)return s.substr(a);l=num(l);return l<0?s.slice(a,s.length+l):s.substr(a,l)},
+str_replace:function(a,b,s){return str(s).split(str(a)).join(str(b))},trim:function(s){return str(s).trim()},ltrim:function(s){return str(s).replace(/^\s+/,'')},rtrim:function(s){return str(s).replace(/\s+$/,'')},
+strcmp:function(a,b){a=str(a);b=str(b);return a<b?-1:a>b?1:0},nl2br:function(s){return str(s).replace(/\n/g,'<br />\n')},
+abs:function(x){return Math.abs(num(x))},sqrt:function(x){return Math.sqrt(num(x))},pow:function(a,b){return Math.pow(num(a),num(b))},
+max:function(){var a=arguments.length===1&&isA(arguments[0])?vals(arguments[0]):[].slice.call(arguments);return a.reduce(function(p,c){return num(c)>num(p)?c:p})},
+min:function(){var a=arguments.length===1&&isA(arguments[0])?vals(arguments[0]):[].slice.call(arguments);return a.reduce(function(p,c){return num(c)<num(p)?c:p})},
+round:function(x,p){p=num(p||0);var m=Math.pow(10,p);return Math.round(num(x)*m)/m},floor:function(x){return Math.floor(num(x))},ceil:function(x){return Math.ceil(num(x))},
+intdiv:function(a,b){return Math.trunc(num(a)/num(b))},fmod:function(a,b){return num(a)%num(b)},pi:function(){return Math.PI},
+rand:function(a,b){if(a===undefined){a=0;b=2147483647}return Math.floor(Math.random()*(num(b)-num(a)+1))+num(a)},mt_rand:function(a,b){return B.rand(a,b)},
+intval:function(x){return Math.trunc(num(x))},floatval:function(x){return num(x)},strval:function(x){return str(x)},
+is_numeric:function(x){return typeof x==='number'||(typeof x==='string'&&x.trim()!==''&&!isNaN(x))},is_array:function(x){return isA(x)},is_string:function(x){return typeof x==='string'},is_int:function(x){return typeof x==='number'&&Number.isInteger(x)},
+gettype:function(x){return isA(x)?'array':typeof x==='number'?(Number.isInteger(x)?'integer':'double'):typeof x==='boolean'?'boolean':x===null||x===undefined?'NULL':'string'},
+number_format:function(x,d){d=num(d||0);return num(x).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')},
+print_r:function(x,r){var s=printR(x);if(r)return s;O.push(s);return true},var_dump:function(x){O.push(varDump(x))},
+implode:function(g,a){if(isA(g)){var t=g;g=a;a=t}return vals(a).map(str).join(str(g))},join:function(g,a){return B.implode(g,a)},explode:function(d,s){return fromList(str(s).split(str(d)))},
+str_split:function(s,n){n=num(n||1);var r=[];s=str(s);for(var i=0;i<s.length;i+=n)r.push(s.substr(i,n));return fromList(r)},
+array_sum:function(a){return vals(a).reduce(function(p,c){return p+num(c)},0)},array_product:function(a){return vals(a).reduce(function(p,c){return p*num(c)},1)},
+in_array:function(v,a){return vals(a).some(function(x){return x==v})},array_search:function(v,a){var k=keys(a).filter(function(k){return a[k]==v});return k.length?k[0]:false},
+array_keys:function(a){return fromList(keys(a))},array_values:function(a){return fromList(vals(a))},array_reverse:function(a){return fromList(vals(a).reverse())},
+array_merge:function(){var r=[];[].forEach.call(arguments,function(a){r=r.concat(vals(a))});return fromList(r)},
+array_unique:function(a){var s=[];vals(a).forEach(function(v){if(s.indexOf(v)<0)s.push(v)});return fromList(s)},
+array_slice:function(a,o,l){var v=vals(a);return fromList(l===undefined?v.slice(num(o)):v.slice(num(o),num(o)+num(l)))},
+array_key_exists:function(k,a){return Object.prototype.hasOwnProperty.call(a,k)},
+array_pop:function(a){var k=keys(a);if(!k.length)return null;var v=a[k[k.length-1]];delete a[k[k.length-1]];return v},
+array_shift:function(a){var v=vals(a),f=v.shift();keys(a).forEach(function(k){delete a[k]});v.forEach(function(x,i){a[i]=x});return f},
+array_push:function(a){for(var i=1;i<arguments.length;i++)a[nextKey(a)]=arguments[i];return keys(a).length},
+array_unshift:function(a){var v=[].slice.call(arguments,1).concat(vals(a));keys(a).forEach(function(k){delete a[k]});v.forEach(function(x,i){a[i]=x});return v.length},
+range:function(a,b,s){s=num(s||1);var r=[];a=num(a);b=num(b);if(a<=b)for(var i=a;i<=b;i+=s)r.push(i);else for(var i=a;i>=b;i-=s)r.push(i);return fromList(r)},
+sort:function(a){var v=vals(a).sort(cmp);re(a,v);return true},rsort:function(a){var v=vals(a).sort(cmp).reverse();re(a,v);return true},
+asort:function(a){ks(a,function(x,y){return cmp(a[x],a[y])})},arsort:function(a){ks(a,function(x,y){return cmp(a[y],a[x])})},
+ksort:function(a){ks(a,function(x,y){return cmp(x,y)})},krsort:function(a){ks(a,function(x,y){return cmp(y,x)})},
+date:function(f){var d=new Date(),p=function(n){return (n<10?'0':'')+n},M=['January','February','March','April','May','June','July','August','September','October','November','December'],D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  return str(f).replace(/[dmYyDlMFHisjnA]/g,function(c){return{d:p(d.getDate()),j:d.getDate(),m:p(d.getMonth()+1),n:d.getMonth()+1,Y:d.getFullYear(),y:String(d.getFullYear()).slice(2),D:D[d.getDay()].slice(0,3),l:D[d.getDay()],M:M[d.getMonth()].slice(0,3),F:M[d.getMonth()],H:p(d.getHours()),i:p(d.getMinutes()),s:p(d.getSeconds()),A:d.getHours()<12?'AM':'PM'}[c]})},
+define:function(n,v){C[str(n)]=v;return true},defined:function(n){return str(n) in C},
+chr:function(n){return String.fromCharCode(num(n))},ord:function(s){return str(s).charCodeAt(0)},
+md5:function(){throw new Error('md5() is not available in this editor')}
+};
+['mysqli_connect','mysql_connect','mysqli_query','mysqli_fetch_assoc','mysqli_close','mysqli_select_db','mysqli_fetch_array','mysqli_num_rows','mysqli_error','mysqli_connect_error'].forEach(function(f){B[f]=function(){throw new Error(f+'() needs a MySQL server. Use the SQL tab to practise database queries.')}});
+function cmp(a,b){if(typeof a==='number'&&typeof b==='number')return a-b;if(!isNaN(a)&&!isNaN(b)&&a!==''&&b!=='')return num(a)-num(b);return str(a)<str(b)?-1:str(a)>str(b)?1:0}
+function re(a,v){keys(a).forEach(function(k){delete a[k]});v.forEach(function(x,i){a[i]=x})}
+function ks(a,f){var k=keys(a).sort(f),v=k.map(function(x){return a[x]});k.forEach(function(x){delete a[x]});var b={};k.forEach(function(x,i){b[x]=v[i]});
+  /* object keeps integer keys first, so store in order using string keys when needed */
+  k.forEach(function(x,i){a[x]=v[i]});Object.defineProperty(a,'__order',{value:k,writable:true,configurable:true,enumerable:false});return true}
+var O=[],C={};
+function run(src){O=[];C={};FUN={};
+  /* split HTML and PHP */
+  var js=[],i=0;
+  while(i<src.length){var s=src.indexOf('<?php',i),s2=src.indexOf('<?=',i);var st=s<0?s2:(s2<0?s:Math.min(s,s2));
+    if(st<0){js.push('__o('+JSON.stringify(src.slice(i))+');');break}
+    if(st>i)js.push('__o('+JSON.stringify(src.slice(i,st))+');');
+    var isEq=src.substr(st,3)==='<?=';var b=st+(isEq?3:5);var e=src.indexOf('?>',b);var body=src.slice(b,e<0?src.length:e);
+    var t=tok(body);
+    t.forEach(function(x,k){if(x.t==='id'&&x.v.toLowerCase()==='function'&&t[k+1]&&t[k+1].t==='id')FUN[t[k+1].v.toLowerCase()]=1});
+    js.push(isEq?'__o('+expr(t)+');':stmts(t,0,t.length));
+    i=e<0?src.length:e+2;if(src[i]==='\n')i++}
+  /* collect all variables */
+  var vs={};(src.match(/\$[A-Za-z_]\w*/g)||[]).forEach(function(v){if(v!=='$this')vs['v_'+v.slice(1)]=1});
+  var code=(Object.keys(vs).length?'var '+Object.keys(vs).join(',')+';\n':'')+js.join('\n');
+  var steps=0;code=code.replace(/\b(for|while)\s*\(/g,function(m){return m}).replace(/\)\s*\{/g,function(m){return m});
+  var f;try{f=new Function('__o','__s','__A','__push','__ent','__b','__c','__isset','__empty',code)}catch(e){throw new Error('PHP Parse error: please check your code near brackets, quotes or semicolons.\n('+e.message+')')}
+  var t0=Date.now();
+  f(function(x){O.push(str(x));if(Date.now()-t0>3000)throw new Error('Program is taking too long (endless loop?).')},str,
+    function(items){var a=new PA(),n=0;items.forEach(function(it){var k=it[0];if(k===null){k=nextKey(a)}else if(typeof k==='string'&&/^-?\d+$/.test(k))k=+k;a[k]=it[1]});return a},
+    function(a,v){a[nextKey(a)]=v;return v},
+    function(a){if(!isA(a))throw new Error('foreach() argument must be of type array');var k=a.__order||keys(a);return k.filter(function(x){return x!=='__order'}).map(function(x){return [x,a[x]]})},
+    function(n){if(B[n])return B[n];throw new Error('Call to undefined function '+n+'()')},
+    function(n){if(n in C)return C[n];return n},
+    function(g){var v=g();return v!==undefined&&v!==null},
+    function(g){var v=g();return !v||v==='0'||(isA(v)&&!keys(v).length)});
+  return O.join('')}
+return {run:run}})();
+</script>
+</body>
+</html>
