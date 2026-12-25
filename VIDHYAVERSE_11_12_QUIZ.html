@@ -658,7 +658,7 @@ function paint(){
  $("startBtn").disabled=(n==0);$("msg").innerHTML="";if(window.selInfo&&$("wres"))selInfo();
 }
 function setAll(v){for(var i=0;i<DATA.length;i++)sel[i]=v;paint();}
-function qqInit(){var bs=document.getElementsByClassName("qq");for(var i=0;i<bs.length;i++){bs[i].onclick=function(){var n=this.getAttribute("data-n");if(n=="ALL"||($("hmSel").checked&&$("numQ").value==n)){$("hmAll").checked=true;}else{$("hmSel").checked=true;$("numQ").value=n;}qqPaint();$("msg").innerHTML="";};}}
+function qqInit(){var bs=document.getElementsByClassName("qq");for(var i=0;i<bs.length;i++){bs[i].onclick=function(){var n=this.getAttribute("data-n");if(n=="ALL"){$("hmAll").checked=true;}else{$("hmSel").checked=true;$("numQ").value=n;}qqPaint();$("msg").innerHTML="";qNext(450);};}} var qNT=0;function qNext(ms){clearTimeout(qNT);qNT=setTimeout(function(){if($("pg3").className.indexOf(" on")>0&&!spinning)goPg(4);},ms);}
 function qqPaint(){var bs=document.getElementsByClassName("qq"),all=$("hmAll").checked;for(var i=0;i<bs.length;i++){var n=bs[i].getAttribute("data-n");bs[i].className="qq"+((all?n=="ALL":n==$("numQ").value)?" on":"");}selInfo();}
 var WV=["10","50","20","40","25","ALL","15","30"],WC=["#f97316","#facc15","#ea580c","#fde047","#fb923c","#fbbf24","#c2410c","#fef08a"],wRot=0,spinning=false;
 function wheelBuild(){var h="",n=WV.length,a=360/n;
@@ -675,7 +675,7 @@ function spin(){if(spinning)return;spinning=true;$("wres").className="wres";$("w
  var wl=$("wheel");wl.style.transform="rotate("+wRot+"deg)";wl.style.webkitTransform="rotate("+wRot+"deg)";
  setTimeout(function(){wRot=wRot-j;var v=WV[i];
   if(v=="ALL"){$("hmAll").checked=true;}else{$("hmSel").checked=true;$("numQ").value=v;}
-  qqPaint();spinning=false;void $("wres").offsetWidth;$("wres").className="wres hit";},4300);}
+  qqPaint();spinning=false;void $("wres").offsetWidth;$("wres").className="wres hit";qNext(1300);},4300);}
 function selInfo(){if($("recAll")){$("recAll").className="recAll"+($("allQ").checked?" on":"");if(!$("hmAll").checked)$("allQ").checked=false;}if($("msg1"))$("msg1").innerHTML="";var av=+$("avail").innerHTML,all=$("hmAll").checked,v=+$("numQ").value,n=all?av:Math.min(v,av);
  $("wres").innerHTML=all?"ALL QUESTIONS ("+av+")":(v>av?"ALL QUESTIONS ("+av+")":v+" QUESTIONS");
  $("startBtn").innerHTML="START ("+n+")";if(!av){$("wres").innerHTML=TT("பாடங்களைத் தேர்வு செய்ய வேண்டும்");}}
