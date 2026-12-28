@@ -560,7 +560,7 @@ html body #pg4 #kidL{max-height:90px!important}
   <div class="card" id="shCard">
    <h2><i></i>கலக்குதல்</h2>
    <label class="tg"><input type="checkbox" id="shQ" checked><span class="sl"></span>SHUFFLE QUESTIONS</label>
-   <label class="tg"><input type="checkbox" id="shO" checked><span class="sl"></span>SHUFFLE OPTIONS</label>
+   <input type="checkbox" id="shO" hidden style="display:none!important">
   </div>
   <div class="card">
    <h2><i></i>வினாக்களின் எண்ணிக்கை</h2>
@@ -970,7 +970,7 @@ var ov=$i("hov"),inn=$i("hin");function op(h){inn.innerHTML=h;ov.className="hov 
 $i("hx").onclick=cl;ov.onclick=function(e){if(e.target==ov)cl();};
 $i("hiG").onclick=function(){var ts=window.TSZ||"m",sc=window.MYSC||[],sh="";
  for(var i=sc.length-1;i>=0&&i>=sc.length-10;i--)sh+='<div class="hsc"><span>'+sc[i].s+'</span><b>'+sc[i].r+' / '+sc[i].t+'</b></div>';
- op('<h3>SETTINGS</h3><div class="hst"><label class="tg"><input type="checkbox" id="stS"'+(window.NOSND?"":" checked")+'><span class="sl"></span>SOUND</label><label class="tg"><input type="checkbox" id="stT"'+(window.NOTIMER?"":" checked")+'><span class="sl"></span>TIMER (1 MINUTE PER QUESTION)</label><label class="tg"><input type="checkbox" id="stTT"'+(window.TOTALT?" checked":"")+'><span class="sl"></span>TOTAL TIMER (WHOLE QUIZ)</label><label class="tg"><input type="checkbox" id="stQ"'+($i("shQ").checked?" checked":"")+'><span class="sl"></span>SHUFFLE QUESTIONS</label><label class="tg"><input type="checkbox" id="stO"'+($i("shO").checked?" checked":"")+'><span class="sl"></span>SHUFFLE OPTIONS</label>'
+ op('<h3>SETTINGS</h3><div class="hst"><label class="tg"><input type="checkbox" id="stS"'+(window.NOSND?"":" checked")+'><span class="sl"></span>SOUND</label><label class="tg"><input type="checkbox" id="stT"'+(window.NOTIMER?"":" checked")+'><span class="sl"></span>TIMER (1 MINUTE PER QUESTION)</label><label class="tg"><input type="checkbox" id="stTT"'+(window.TOTALT?" checked":"")+'><span class="sl"></span>TOTAL TIMER (WHOLE QUIZ)</label><label class="tg"><input type="checkbox" id="stQ"'+($i("shQ").checked?" checked":"")+'><span class="sl"></span>SHUFFLE QUESTIONS</label><input type="checkbox" id="stO" hidden style="display:none!important">'
  +'<div class="hlb">TEXT SIZE</div><div class="hts"><button type="button" data-t="s"'+(ts=="s"?' class="on"':'')+'>SMALL</button><button type="button" data-t="m"'+(ts=="m"?' class="on"':'')+'>MEDIUM</button><button type="button" data-t="l"'+(ts=="l"?' class="on"':'')+'>LARGE</button></div>'
  +'<div class="hlb">MY SCORES</div><div id="hscs">'+(sh||'<div class="hsc"><span>—</span></div>')+'</div><button type="button" class="hclr" id="stC">CLEAR MY SCORES</button></div>');
  $i("stS").onchange=function(){window.NOSND=!this.checked;};$i("stT").onchange=function(){window.NOTIMER=!this.checked;if(this.checked){window.TOTALT=false;$i("stTT").checked=false;}};$i("stTT").onchange=function(){window.TOTALT=this.checked;if(this.checked){window.NOTIMER=true;$i("stT").checked=false;}};$i("stQ").onchange=function(){$i("shQ").checked=this.checked;};$i("stO").onchange=function(){$i("shO").checked=this.checked;};
