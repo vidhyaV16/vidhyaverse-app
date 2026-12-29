@@ -2175,11 +2175,18 @@ html body #vvpb .vvw .kl,html body #vvpb .vvw .dr,html body #vvpb .vvw .pm,html 
 <style id="sayright">/* app: the saying is small and on the right side, picture at the right end */
 html body #vvrow:has(>.vw-dq){display:flex;justify-content:flex-end;min-height:0}
 html body #vvrow .vvw.vw-dq{flex-direction:row-reverse;gap:6px;margin:0 0 0 auto;position:relative;left:auto;right:auto;top:auto;transform:none}
-html body #vvrow .vvw.vw-dq .pt{width:36px;height:36px;flex:0 0 36px}
-html body #vvrow .vvw.vw-dq .bu{padding:3px 9px;border-radius:10px;box-shadow:0 0 0 1px #fed7aa,0 4px 10px -6px #0006}
-html body #vvrow .vvw.vw-dq .bu b{font-size:11px;line-height:1.25}
-html body #vvrow .vvw.vw-dq .bu i.en{font-size:9.5px;margin-top:0;line-height:1.25}
-html body #vvrow .vvw.vw-dq .bu:before{display:none}</style>
+html body #vvrow .vvw.vw-dq .pt{width:28px;height:28px;flex:0 0 28px}
+html body #vvrow .vvw.vw-dq .bu{padding:2px 8px;border-radius:9px;box-shadow:0 0 0 1px #fed7aa,0 4px 10px -6px #0006}
+html body #vvrow .vvw.vw-dq .bu b{font-size:9.5px;line-height:1.25}
+html body #vvrow .vvw.vw-dq .bu i.en{font-size:8.5px;margin-top:0;line-height:1.25}
+html body #vvrow .vvw.vw-dq .bu:before{display:none}
+html body #vvrow .vvw.vw-dq.vw-dq{transform:scale(1);transform-origin:100% 50%;transition:transform .35s cubic-bezier(.3,1.4,.5,1);z-index:3;animation:none!important}
+html body #vvrow .vvw.vw-dq.vw-dq.grow{transform:scale(1.32)}
+html body #vvrow .vvw.vw-dq.vw-dq .pt{animation:none!important}
+@media(prefers-reduced-motion:reduce){html body #vvrow .vvw.vw-dq.vw-dq{transition:none}}</style>
+<script id="saytap">/* tap the daily saying: it grows a little for 2.5 seconds, then goes back to its place */
+(function(){var t;function go(e){var b=e.target.closest&&e.target.closest('#vvrow .vw-dq');if(!b||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopImmediatePropagation();clearTimeout(t);if(b.classList.contains('grow')){b.classList.remove('grow');return}b.classList.add('grow');t=setTimeout(function(){b.classList.remove('grow')},2500)}
+document.addEventListener('click',go,true);document.addEventListener('keydown',go,true)})();</script>
 <style id="lapfix">/* app on a laptop: exam papers in one row, Career Guidance as a slim bar */
 @media(min-width:900px){html body #nhE#nhE .vvrow3b{grid-template-columns:1fr!important;gap:16px!important}
 html body #nhE#nhE #vvgrp{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}
@@ -2192,4 +2199,7 @@ html body .vt.vt img[src*=poster]{object-position:50% 34%!important}
 html body #vidc#vidc{max-width:560px!important;margin-left:auto!important;margin-right:auto!important}
 html body #nhE#nhE #cgc .qb{margin:0!important;align-self:center!important}
 }</style>
+<style id="cgalone">@media(min-width:900px){html body #nhE#nhE #vvgrp>.vvrow3b:not(:has(>.pq)){display:none!important}html body #nhA#nhA{display:block!important}html body #nhA#nhA #cgc{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;padding:14px 18px!important}html body #nhA#nhA #cgc .qb{margin:0!important;position:relative!important;inset:auto!important;transform:none!important}}</style>
+<script id="cgalonejs">/* Career Guidance stays alone under its own heading "After 12th", also on a laptop */
+(function(){function f(){var c=document.getElementById('cgc'),a=document.getElementById('nhA');if(c&&a&&c.parentNode!==a){a.appendChild(c);a.classList.remove('vvempty')}}f();[300,900,1800,3000].forEach(function(t){setTimeout(f,t)});addEventListener('load',f);addEventListener('resize',function(){setTimeout(f,250)})})();</script>
 </body></html>
