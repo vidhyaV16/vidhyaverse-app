@@ -1,5 +1,5 @@
 /* Offline cache for Vidhyaverse. New uploads show automatically (network-first). VERSION only needs changing for a new file added to the lists below. */
-const VERSION = 'vidhyaverse-2026-12-30-app134-nb';
+const VERSION = 'vidhyaverse-2026-12-30-app135-top';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './preview.jpg', './logo-v.png'];
 const PAGES = ['./11CS_TAMIL_MEDIUM.html', './11CS_ENGLISH_MEDIUM.html', './11CA_TAMIL_MEDIUM.html', './11CA_ENGLISH_MEDIUM.html', './12CS_TAMIL_MEDIUM.html', './12CS_ENGLISH_MEDIUM.html', './12CA_TAMIL_MEDIUM.html', './12CA_ENGLISH_MEDIUM.html', './VIDHYAVERSE_11_12_QUIZ.html', './QUESTION_PAPER_GENERATOR.html', './ASK_V.html', './daily-questions.json', './daily-questions.js', './CAREER_GUIDANCE.html', './QUICK_REVISION_CARDS.html', './CODE_EDITOR.html', './GROUP_CODES.html', './consistency-banner.jpg', './consistency-full.jpg',];
 
